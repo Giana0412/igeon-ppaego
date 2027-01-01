@@ -61,7 +61,7 @@ function result(who){
   script:scripts({base,who,to:p.to,title:p.title,site:SITE,why4,days,ai,wk,priceKo:`${PM}/${PD} 주`,tips:Object.fromEntries([...new Set(list.map(x=>x.kind))].map(k=>[k,tips[k]])),list:list.map(({id,q,name,kind,why,price,by,asked,extra})=>({art:artId(kind),id,q,name,kind,why,price,by,asked,extra}))},"left.mjs")});
 }
 fs.rmSync("dist",{recursive:true,force:true});
-{const t=sender("mom","“아무거나” 대신<br><span class=\"strike\">싫은 것</span>을 물어보세요","선물 아홉 개를 링크로 보내면 받는 분이 싫은 것에 줄을 그어요. 남은 것 중에 사면 돼요.");
+{const t=sender("mom","“아무거나” 대신<br><span class=\"strike\">싫은 것</span>을 물어보세요","부모님께 드린 향수에 먼지가 쌓였어요. 향이 마음에 안 드신대요. 그래서 사기 전에 묻기로 했어요. 선물 아홉 개를 링크로 보내면 받는 분이 싫은 것에 줄을 그어요.");
  page("",{title:"이건 빼고 | 싫은 것만 지워 달라고 보내는 선물 목록",desc:"선물 아홉 개를 링크로 보내면 받는 분이 싫은 것에 줄을 긋고 돌려보내요. 남은 것 중에 사면 돼요. 가입은 없어요.",body:t.body,script:t.script,ld:{"@context":"https://schema.org","@type":"WebSite",name:"이건 빼고",url:SITE+"/",inLanguage:"ko"}});}
 for(const [k,p] of Object.entries(people)){
  const t=sender(k,`${p.title},<br><span class="strike">싫은 것</span>부터 물어보기`,p.lead);
@@ -80,6 +80,7 @@ ${alt.length?`<h2>뺐다면 대신</h2><ul>${alt.map(y=>`<li><a href="${base}gif
 <h2>AI가 뭐라고 했나</h2><table><tr><th scope="row">물어본 말</th><td>${esc(x.question)}</td></tr><tr><th scope="row">꼽은 곳 (${x.asked}곳 중 ${x.by.length}곳)</th><td>${Object.keys(ai).filter(k=>x.by.includes(k)).map(k=>ai[k]).join(", ")}</td></tr><tr><th scope="row">답에 나온 가격 (${priceKo})</th><td>${x.price?`${priceText(x.price)}<br>${esc(x.price.of)}, ${x.price.by.map(k=>ai[k]).join("·")} 답`:"없어요"}</td></tr><tr><th scope="row">측정한 주</th><td>${weekKo}</td></tr></table>
 <p><a href="${gr(x.q)}">GenRank에서 이 질문의 답 보기</a></p><p class="end"><a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(x.name)}" rel="noopener nofollow">네이버 쇼핑에서 찾기</a></p></article>`});}
 page("about/",{title:"어떻게 고르나요 | 이건 빼고",desc:"이건 빼고가 선물 후보를 모으고 지우는 방법, 가격의 출처와 한계.",body:`<article class="gift end"><h1>어떻게 고르나요</h1>
+<h2>왜 만들었나</h2><p>부모님께 향수를 선물한 적이 있어요. 향이 마음에 안 든다고 안 쓰시는데, 딸이 준 거라고 보관은 해 두셨어요. 지금은 먼지가 쌓여 있어요. 싫은 향을 먼저 여쭤봤으면 다른 걸 샀을 거예요.</p>
 <h2>오가는 순서</h2><ol><li>받는 분을 고르면 선물 아홉 개까지 골라 둔 목록이 나와요. 마음에 안 들면 바꾸고, 생각해 둔 선물을 넣어도 돼요.</li><li>링크를 보내면 받는 분이 싫은 것을 눌러 줄을 그어요.</li><li>답장으로 온 링크를 열면 남은 것과 지운 까닭이 보여요.</li></ol>
 <h2>후보 모으기</h2><p>GenRank가 ${weekKo}에 기록한 선물 질문 ${new Set(real.map(x=>x.q)).size}개의 답에서 AI 여섯 곳 중 두 곳 이상이 꼽은 선물 ${real.length}개를 가져왔어요. 현금과 상품권은 따로 넣었어요.</p>
 <h2>아홉 개 고르기</h2><p>꼽은 AI가 많은 순서로, 종류가 겹치지 않게 골라요. 명품은 부담이 커서 뒤로 미뤄요. 예산을 고르면 가격을 아는 것을 먼저 보여 줘요. GenRank 점수나 순위와는 달라요.</p>
