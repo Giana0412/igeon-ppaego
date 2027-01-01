@@ -29,6 +29,14 @@ export function pick(list,s,reasons,n=3){
   for(const x of left) if(out.length<n&&!out.includes(x)) out.push(x);
   return out;
 }
+// 왜 이 셋에 들었는지 한 줄로.
+export function keepReason(x,s){
+  const a=[];
+  if(s.budget&&x.price) a.push(x.price.hi&&x.price.hi<=s.budget?"예산 안이에요":"예산 안에서 살 수 있는 것부터 있어요");
+  else if(s.budget) a.push("가격을 몰라서 예산은 직접 확인해야 해요");
+  a.push(x.by.length===x.asked?"AI가 모두 꼽았어요":x.by.length*2>x.asked?"AI 절반 넘게 꼽았어요":"종류가 겹치지 않게 골랐어요");
+  return a.join(". ")+".";
+}
 export function parse(search,list,reasons){
   const p=new URLSearchParams(search),b=Number(p.get("b"));
   const split=k=>(p.get(k)||"").split(",").filter(Boolean);

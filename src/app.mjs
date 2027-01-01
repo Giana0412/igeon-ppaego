@@ -1,7 +1,8 @@
-import {cleanWord,hasWord,cutReason,pick,parse,query,priceText} from "./logic.mjs";
-const {list,reasons,base}=JSON.parse(document.getElementById("data").textContent);
+import {cleanWord,hasWord,cutReason,pick,keepReason,parse,query,priceText} from "./logic.mjs";
+const {list,reasons,base,cards,tips,ai}=JSON.parse(document.getElementById("data").textContent);
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 let s=parse(location.search,list,reasons);
+const opened=new Set();let cardNo=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 function card(x){
   const li=el("li","pick");li.dataset.id=x.id;
@@ -9,7 +10,10 @@ function card(x){
   const meta=el("p","meta",`AI ${x.asked}곳 중 ${x.by.length}곳이 꼽음 · ${priceText(x.price)}`);
   const act=el("p","act"),shop=el("a",null,"상품 찾기");shop.href="https://search.shopping.naver.com/search/all?query="+encodeURIComponent(x.name);shop.rel="noopener nofollow";shop.target="_blank";
   const b=el("button","cut","이건 빼고");b.type="button";b.dataset.cut=x.id;b.setAttribute("aria-label",x.name+" 빼고 다음 선물 보기");
-  act.append(shop,b);li.append(h,meta,el("p","why",x.why),act);return li;
+  const d=el("details"),ul=el("ul");d.open=opened.has(x.id);d.addEventListener("toggle",()=>d.open?opened.add(x.id):opened.delete(x.id));
+  (tips[x.kind]||[]).forEach(t=>ul.append(el("li",null,t)));
+  d.append(el("summary",null,"사기 전에 확인할 것"),ul,el("p","hint","꼽은 곳: "+x.by.map(k=>ai[k]).join(", ")));
+  act.append(shop,b);li.append(h,meta,el("p","why",x.why),el("p","because",keepReason(x,s)),d,act);return li;
 }
 function draw(focus){
   let cut=0;
@@ -48,6 +52,7 @@ document.addEventListener("click",async e=>{
   else if(b.dataset.b!==undefined){s.budget=Number(b.dataset.b);draw();}
   else if(b.dataset.cut){s.manual=flip(s.manual,b.dataset.cut);draw(!!b.closest("#picks"));}
   else if(b.id==="reset"||b.dataset.reset!==undefined){s={budget:0,cuts:[],words:[],manual:[]};say("");draw();}
+  else if(b.id==="nextcard"){cardNo=(cardNo+1)%cards.length;$("#card").textContent=cards[cardNo];}
   else if(b.dataset.copy){
     const t=b.dataset.copy==="link"?location.href:$("#card").textContent,old=b.textContent;
     try{await navigator.clipboard.writeText(t);b.textContent="복사했어요";}catch{b.textContent="복사가 안 됐어요. 직접 선택해 주세요";}

@@ -48,3 +48,4 @@ footer{border-top:1px solid var(--line);padding:24px 0 44px;font-size:15px;color
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#etc{display:none}.js #etc{display:block}
 #word{font:inherit;color:inherit;background:var(--paper);border:1.5px solid #6f7d74;border-radius:4px;padding:8px 12px;min-height:44px;width:210px;max-width:100%}#word::placeholder{color:#66736b}
 #words [aria-pressed]{background:var(--red);border-color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}.hint{font-size:15px;color:var(--sub);margin:6px 0 0}.hint:empty{display:none}#wordmsg{color:var(--ink);font-weight:600}
+.because{margin:0 0 8px;font-size:15px;color:var(--sub)}details{margin:0 0 6px}summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:40px}details ul{margin:0 0 8px;padding-left:20px}
