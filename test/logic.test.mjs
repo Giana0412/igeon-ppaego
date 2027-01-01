@@ -1,0 +1,11 @@
+import test from "node:test";import assert from "node:assert";
+import {items,people,reasons} from "../data/items.mjs";import {cutReason,pick,parse,query,priceText} from "../src/logic.mjs";
+import fs from "node:fs";const ans=JSON.parse(fs.readFileSync(new URL("../data/answers.json",import.meta.url)));
+const all=items.map(x=>({...x,by:ans[x.q].named[x.entity],asked:ans[x.q].asked})),none={budget:0,cuts:[],manual:[]};
+test("아이디가 겹치지 않고 모두 두 곳 이상이 꼽았다",()=>{assert.equal(new Set(all.map(x=>x.id)).size,all.length);for(const x of all)assert.ok(x.by?.length>=2,x.id);});
+test("가격을 적은 AI 는 그 선물을 꼽은 AI 안에 있다",()=>{for(const x of all)for(const k of x.price?.by||[])assert.ok(x.by.includes(k),`${x.id} ${k}`);});
+test("지운 조건은 절대 남지 않는다",()=>{for(const w in people){const l=all.filter(x=>x.to.includes(w));for(const r in reasons)for(const b of [0,3,10])for(const x of pick(l,{budget:b,cuts:[r],manual:[]},reasons)){assert.ok(!x.tags.includes(r));if(b&&x.price)assert.ok(x.price.lo<=b);}}});
+test("처음에는 종류가 다른 셋이 나온다",()=>{for(const w in people){const p=pick(all.filter(x=>x.to.includes(w)),none,reasons);assert.equal(p.length,3);}});
+test("직접 뺀 것은 다음 것으로 바뀐다",()=>{const l=all.filter(x=>x.to.includes("mom")),a=pick(l,none,reasons),b=pick(l,{...none,manual:[a[0].id]},reasons);assert.ok(!b.includes(a[0]));assert.equal(b.length,3);});
+test("주소로 조건을 되살리고 이상한 값은 버린다",()=>{const s={budget:10,cuts:["alcohol"],manual:["sulwhasoo"]};assert.deepEqual(parse(query(s),all,reasons),s);assert.deepEqual(parse("?b=7&no=zz&x=<script>",all,reasons),none);});
+test("가격 글자",()=>{assert.equal(priceText({lo:4.2,hi:4.2}),"4.2만 원쯤");assert.equal(priceText({lo:.3,hi:.4}),"3천 원~4천 원");assert.equal(priceText({lo:97,hi:null}),"97만 원부터");assert.equal(cutReason(all.find(x=>x.id==="gucci-wallet"),{budget:10,cuts:[],manual:[]},reasons),"97만 원부터라 예산을 넘어요");});

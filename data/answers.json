@@ -1,0 +1,581 @@
+{
+ "products-best-general-2": {
+  "text": "부모님 선물로 인기 있는 브랜드 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "정관장 (KGC인삼공사 브랜드)": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief"
+   ],
+   "풀리오": [
+    "gemini",
+    "google",
+    "naverbrief"
+   ],
+   "코지마 (안마의자 브랜드)": [
+    "claude",
+    "gpt"
+   ],
+   "라코스테": [
+    "claude",
+    "google"
+   ]
+  }
+ },
+ "beauty-best-general-4": {
+  "text": "부모님 선물용 화장품 브랜드 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "설화수": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief",
+    "navertab"
+   ],
+   "The History of Whoo": [
+    "gemini",
+    "gpt",
+    "naverbrief",
+    "navertab"
+   ],
+   "Estée Lauder": [
+    "claude",
+    "gemini",
+    "google",
+    "naverbrief"
+   ],
+   "IOPE": [
+    "gemini",
+    "google",
+    "naverbrief",
+    "navertab"
+   ]
+  }
+ },
+ "long-wallets-gifts-mom": {
+  "text": "엄마 선물로 드릴 장지갑 브랜드 뭐가 좋아?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "닥스": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief",
+    "navertab"
+   ],
+   "헤지스": [
+    "gemini",
+    "gpt"
+   ],
+   "Gucci": [
+    "claude",
+    "gemini",
+    "gpt",
+    "naverbrief"
+   ]
+  }
+ },
+ "fashion-accessories-best-scarf-2": {
+  "text": "선물하기 좋은 실크 스카프 브랜드 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "닥스": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt"
+   ],
+   "페라가모": [
+    "claude",
+    "gemini",
+    "gpt"
+   ],
+   "Hermès": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief",
+    "navertab"
+   ]
+  }
+ },
+ "beauty-bath-best-hand-cream": {
+  "text": "선물하기 좋은 핸드크림 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "이솝 레저렉션 아로마틱 핸드 밤": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "navertab"
+   ],
+   "록시땅 시어 버터 핸드크림 75ml": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt"
+   ]
+  }
+ },
+ "mens-bifold-wallets-gifts": {
+  "text": "남자 반지갑 선물하기 좋은 브랜드 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "닥스": [
+    "claude",
+    "google",
+    "gpt",
+    "naverbrief",
+    "navertab"
+   ],
+   "몽블랑": [
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief",
+    "navertab"
+   ],
+   "보테가 베네타 (Bottega Veneta)": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief"
+   ]
+  }
+ },
+ "flat-caps-fedoras-gifts-dad": {
+  "text": "아버지 선물로 드릴 헌팅캡이나 페도라 브랜드 알려 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "닥스": [
+    "gemini",
+    "google",
+    "naverbrief",
+    "navertab"
+   ],
+   "스테트슨": [
+    "claude",
+    "google",
+    "gpt"
+   ],
+   "캉골": [
+    "gemini",
+    "google",
+    "gpt"
+   ]
+  }
+ },
+ "food-spirits-best-gift": {
+  "text": "선물용으로 좋은 위스키 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "발베니 더블우드 12년": [
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief"
+   ],
+   "로얄 살루트 21년": [
+    "claude",
+    "gemini",
+    "google",
+    "naverbrief"
+   ],
+   "글렌피딕 15년": [
+    "claude",
+    "google",
+    "gpt"
+   ]
+  }
+ },
+ "food-wine-best-wine-gift": {
+  "text": "부모님 선물용 와인 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "몬테스 알파 카베르네 소비뇽": [
+    "claude",
+    "google",
+    "naverbrief",
+    "navertab"
+   ]
+  }
+ },
+ "premium-thermal-underwear-gifts-parents": {
+  "text": "부모님 선물로 드릴 고급 내의 브랜드 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "Vivien": [
+    "claude",
+    "gemini",
+    "google",
+    "navertab"
+   ],
+   "BYC": [
+    "gemini",
+    "navertab"
+   ]
+  }
+ },
+ "yanggaeng-wagashi-gifts-elders": {
+  "text": "어른들 선물하기 좋은 양갱이나 화과자 브랜드 뭐 있어?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "화과방": [
+    "claude",
+    "gemini",
+    "navertab"
+   ],
+   "금옥당": [
+    "gemini",
+    "google",
+    "gpt"
+   ],
+   "수예당": [
+    "gemini",
+    "google",
+    "gpt"
+   ]
+  }
+ },
+ "hangwa-holiday-gift-sets": {
+  "text": "명절 선물로 좋은 한과 세트 어느 브랜드가 유명해?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "강릉명일한과": [
+    "claude",
+    "google",
+    "navertab"
+   ],
+   "김규흔 한과(신궁전통한과)": [
+    "claude",
+    "gpt"
+   ],
+   "수담한과": [
+    "gemini",
+    "google"
+   ]
+  }
+ },
+ "food-makgeolli-best-general-4": {
+  "text": "명절 선물로 좋은 전통주 세트 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "문배술 헤리티지 세트": [
+    "claude",
+    "gpt"
+   ],
+   "한산소곡주 (18도)": [
+    "gemini",
+    "naverbrief"
+   ],
+   "오매락퍽 선물 세트": [
+    "gemini",
+    "google"
+   ]
+  }
+ },
+ "food-tea-best-gift-set": {
+  "text": "고급스러운 티 선물세트 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "오설록 프리미엄 티 컬렉션": [
+    "gemini",
+    "google",
+    "naverbrief"
+   ],
+   "TWG 그랜드 티 테이스터 컬렉션": [
+    "claude",
+    "gemini"
+   ]
+  }
+ },
+ "rice-brands-gift-packaging": {
+  "text": "선물용으로 포장 예쁜 쌀 브랜드 뭐 있어?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "벼꽃농부": [
+    "claude",
+    "gemini",
+    "google"
+   ],
+   "쌀명당": [
+    "gemini",
+    "google",
+    "navertab"
+   ]
+  }
+ },
+ "home-decor-transactional-objet-vase": {
+  "text": "집들이 선물용 인테리어 소품 브랜드 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "Ilkwang Lighting": [
+    "claude",
+    "gemini",
+    "gpt",
+    "naverbrief"
+   ],
+   "Lexon": [
+    "claude",
+    "google"
+   ],
+   "헤이": [
+    "claude",
+    "gemini"
+   ],
+   "희녹(Hinok)": [
+    "gemini",
+    "google"
+   ]
+  }
+ },
+ "home-bedding-transactional-towel": {
+  "text": "집들이 선물용 수건 세트 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "송월타월 집들이 스마일 타월 3입 선물세트": [
+    "claude",
+    "google"
+   ]
+  }
+ },
+ "baby-clothing-best-baby-gift": {
+  "text": "아기 옷 선물하기 좋은 브랜드 뭐 있어?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "밍크뮤": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief"
+   ],
+   "블루독 베이비 (Bluedog Baby)": [
+    "claude",
+    "google",
+    "naverbrief"
+   ],
+   "에뜨와 (ETTOI)": [
+    "gemini",
+    "google",
+    "gpt"
+   ],
+   "압소바": [
+    "gemini",
+    "gpt",
+    "naverbrief"
+   ],
+   "코니": [
+    "gemini",
+    "google"
+   ]
+  }
+ },
+ "baby-toys-best-general-2": {
+  "text": "어린이날 선물로 인기 있는 장난감 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "레고 듀플로 (LEGO Duplo)": [
+    "google",
+    "gpt",
+    "naverbrief"
+   ],
+   "레고 시티": [
+    "claude",
+    "gemini"
+   ]
+  }
+ },
+ "school-entrance-gift-backpacks-kids": {
+  "text": "초등학교 입학 선물로 줄 책가방 브랜드 뭐가 좋아?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "빈폴 키즈 (아동복·가방 브랜드)": [
+    "claude",
+    "gemini",
+    "gpt",
+    "navertab"
+   ],
+   "뉴발란스키즈": [
+    "claude",
+    "gemini",
+    "google"
+   ],
+   "내셔널지오그래픽키즈": [
+    "claude",
+    "gemini",
+    "gpt"
+   ],
+   "노스페이스 키즈 (The North Face Kids)": [
+    "claude",
+    "google"
+   ],
+   "나이키 키즈": [
+    "claude",
+    "gemini"
+   ]
+  }
+ },
+ "gift-socks-nice-designs": {
+  "text": "선물하기 좋은 디자인 예쁜 양말 브랜드 뭐야?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "아이헤이트먼데이": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "naverbrief"
+   ],
+   "히그": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt"
+   ]
+  }
+ },
+ "winter-scarves-for-gifts": {
+  "text": "목도리 선물할 때 제일 많이 사는 브랜드 뭐야?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "폴로 랄프 로렌": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt",
+    "navertab"
+   ],
+   "Burberry": [
+    "claude",
+    "google",
+    "naverbrief"
+   ]
+  }
+ },
+ "wedding-favor-cookies": {
+  "text": "결혼식 답례품으로 돌리기 좋은 쿠키 브랜드 추천해 줘",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "멜리사쿠키": [
+    "gemini",
+    "gpt",
+    "navertab"
+   ],
+   "원사부쿠키": [
+    "google",
+    "naverbrief",
+    "navertab"
+   ]
+  }
+ },
+ "rice-cake-favors-nationwide-delivery": {
+  "text": "답례품 떡 전국으로 보내 주는 떡집 어디가 유명해?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "경기떡집": [
+    "claude",
+    "gemini",
+    "google",
+    "naverbrief"
+   ],
+   "광주 창억떡집": [
+    "claude",
+    "gemini"
+   ]
+  }
+ },
+ "regional-specialty-bread-gifts": {
+  "text": "지역 명물 빵 중에 선물로 사 갈 만한 거 뭐 있어?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "성심당": [
+    "claude",
+    "gemini",
+    "google",
+    "gpt"
+   ],
+   "황남빵": [
+    "claude",
+    "google",
+    "gpt"
+   ]
+  }
+ },
+ "chocolates-gifting-ko": {
+  "text": "선물용으로 가장 좋은 초콜릿은?",
+  "week": "2026-12-27",
+  "version": "7.3",
+  "asked": 6,
+  "named": {
+   "페레로 로쉐": [
+    "claude",
+    "naverbrief",
+    "navertab"
+   ],
+   "레더라(Läderach)": [
+    "gemini",
+    "google"
+   ]
+  }
+ }
+}

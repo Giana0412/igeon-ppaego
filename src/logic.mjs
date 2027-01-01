@@ -1,0 +1,32 @@
+// 지우고 남기는 규칙. 빌드(Node)와 브라우저가 같은 파일을 쓴다.
+export const won=m=>m>=1?`${String(Math.round(m*10)/10)}만 원`:`${Math.round(m*10)}천 원`;
+export function priceText(p){
+  if(!p) return "AI 답에 가격이 없어요";
+  if(p.hi===null) return `${won(p.lo)}부터`;
+  return p.lo===p.hi?`${won(p.lo)}쯤`:`${won(p.lo)}~${won(p.hi)}`;
+}
+// 왜 지웠는지 돌려준다. 남는 것이면 null.
+export function cutReason(item,s,reasons){
+  if(s.manual.includes(item.id)) return "직접 뺐어요";
+  for(const r of s.cuts) if(item.tags.includes(r)) return reasons[r].why;
+  if(s.budget&&item.price&&item.price.lo>s.budget) return `${won(item.price.lo)}부터라 예산을 넘어요`;
+  return null;
+}
+const lux=x=>+x.tags.includes("luxury");
+// 남은 것 중 셋. 명품은 뒤로. 예산을 골랐으면 가격을 아는 것 먼저, 그다음 꼽은 AI 가 많은 순. 종류가 겹치지 않게 고른다.
+export function pick(list,s,reasons,n=3){
+  const left=list.filter(x=>!cutReason(x,s,reasons)).sort((a,b)=>(s.budget?(!!b.price-!!a.price):0)||lux(a)-lux(b)||b.by.length-a.by.length||a.id.localeCompare(b.id));
+  const out=[],kinds=new Set();
+  for(const x of left) if(out.length<n&&!kinds.has(x.kind)){out.push(x);kinds.add(x.kind);}
+  for(const x of left) if(out.length<n&&!out.includes(x)) out.push(x);
+  return out;
+}
+export function parse(search,list,reasons){
+  const p=new URLSearchParams(search),b=Number(p.get("b"));
+  const split=k=>(p.get(k)||"").split(",").filter(Boolean);
+  return {budget:[3,5,10,20,50].includes(b)?b:0,cuts:split("no").filter(k=>reasons[k]),manual:split("x").filter(id=>list.some(i=>i.id===id))};
+}
+export function query(s){
+  const a=[]; if(s.budget)a.push("b="+s.budget); if(s.cuts.length)a.push("no="+s.cuts.join(",")); if(s.manual.length)a.push("x="+s.manual.join(","));
+  return a.length?"?"+a.join("&"):"";
+}
