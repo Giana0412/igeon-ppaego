@@ -1,0 +1,36 @@
+# 날마다 새 주가 끝났는지 보고, 끝났으면 답을 다시 받아 사이트를 새로 만든다.
+name: site
+on:
+  push: {branches: [main]}
+  schedule: [{cron: "20 21 * * *"}]
+  workflow_dispatch:
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: site}
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: 새 주 확인
+        if: github.event_name != 'push'
+        env: {GENRANK_API_KEY: "${{ secrets.GENRANK_API_KEY }}"}
+        run: python3 scripts/refresh.py
+      - run: node --test test/*.test.mjs
+      - id: p
+        uses: actions/configure-pages@v5
+      - run: node build.mjs
+        env: {SITE: "${{ steps.p.outputs.base_url }}"}
+      - name: 새 답 저장
+        if: github.event_name != 'push'
+        run: |
+          git diff --quiet data/answers.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "새 주 측정으로 갱신" data/answers.json && git push
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: dist}
+      - id: d
+        uses: actions/deploy-pages@v4

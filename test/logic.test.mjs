@@ -1,9 +1,9 @@
 import test from "node:test";import assert from "node:assert";
-import {items,people,reasons,words} from "../data/items.mjs";import {hasWord,cutReason,pick,parse,query,priceText} from "../src/logic.mjs";
-import fs from "node:fs";const ans=JSON.parse(fs.readFileSync(new URL("../data/answers.json",import.meta.url)));
-const all=items.map(x=>({...x,words:words[x.kind]||"",by:ans[x.q].named[x.entity],asked:ans[x.q].asked})),none={budget:0,cuts:[],words:[],manual:[]};
+import {items,people,reasons,words} from "../data/items.mjs";import {hasWord,cutReason,pick,parse,query,priceText,sendList,readList,gParam,xParam,cleanOwn,nextDay} from "../src/logic.mjs";
+import {all as every,ans} from "../data/load.mjs";import {priceWeek,counted} from "../data/items.mjs";
+const all=every.filter(x=>!x.extra),none={budget:0,cuts:[],words:[],manual:[]};
 test("아이디가 겹치지 않고 모두 두 곳 이상이 꼽았다",()=>{assert.equal(new Set(all.map(x=>x.id)).size,all.length);for(const x of all)assert.ok(x.by?.length>=2,x.id);});
-test("가격을 적은 AI 는 그 선물을 꼽은 AI 안에 있다",()=>{for(const x of all)for(const k of x.price?.by||[])assert.ok(x.by.includes(k),`${x.id} ${k}`);});
+test("가격을 적은 AI 는 그 선물을 꼽은 AI 안에 있다",()=>{for(const x of all)if(x.week===priceWeek)for(const k of x.price?.by||[])assert.ok(x.by.includes(k),`${x.id} ${k}`);});
 test("지운 조건은 절대 남지 않는다",()=>{for(const w in people){const l=all.filter(x=>x.to.includes(w));for(const r in reasons)for(const b of [0,3,10])for(const x of pick(l,{budget:b,cuts:[r],manual:[]},reasons)){assert.ok(!x.tags.includes(r));if(b&&x.price)assert.ok(x.price.lo<=b);}}});
 test("처음에는 종류가 다른 셋이 나온다",()=>{for(const w in people){const p=pick(all.filter(x=>x.to.includes(w)),none,reasons);assert.equal(p.length,3);}});
 test("직접 뺀 것은 다음 것으로 바뀐다",()=>{const l=all.filter(x=>x.to.includes("mom")),a=pick(l,none,reasons),b=pick(l,{...none,manual:[a[0].id]},reasons);assert.ok(!b.includes(a[0]));assert.equal(b.length,3);});
@@ -16,3 +16,10 @@ test("기타에 적은 말로 지운다",()=>{const f=w=>all.filter(x=>hasWord(x
 import {tips} from "../data/items.mjs";
 test("모든 종류에 확인할 것 셋이 있고 문구도 셋이다",()=>{for(const x of all)assert.equal(tips[x.kind]?.length,3,x.kind);for(const k in people)assert.equal(people[k].cards.length,3);});
 test("조건 하나로 후보가 전부 사라지지 않는다",()=>{for(const w in people){const l=all.filter(x=>x.to.includes(w));for(const r in reasons)if(!["size","bag","toy"].includes(r))assert.ok(pick(l,{...none,cuts:[r]},reasons).length>=3,w+" "+r);}});
+
+test("보낼 목록은 아홉까지이고 현금과 직접 적은 것이 들어간다",()=>{for(const w in people){const l=every.filter(x=>x.to.includes(w)),a=sendList(l,{...none,own:["로봇청소기"]},reasons);assert.ok(a.length>=8&&a.length<=9,w+a.length);assert.ok(a.some(x=>x.id==="~로봇청소기"));assert.ok(a.some(x=>x.extra));assert.equal(new Set(a.map(x=>x.id)).size,a.length);}});
+test("지난번에 지운 것은 다음 목록에 안 나온다",()=>{const l=every.filter(x=>x.to.includes("mom")),a=sendList(l,none,reasons),past=a.slice(0,4).map(x=>x.id);for(const x of sendList(l,{...none,past},reasons))assert.ok(!past.includes(x.id));});
+test("받은 주소를 그대로 되살린다",()=>{const l=every.filter(x=>x.to.includes("mom")),ids=["cash","sulwhasoo","~로봇 청소기 & <b>"],r=readList("?"+gParam(ids)+"&"+xParam({0:"p",2:"h"}),l);assert.deepEqual(r.items.map(x=>x.id),ids);assert.deepEqual(r.cut,{0:"p",2:"h"});assert.ok(r.answered);});
+test("이상한 주소는 버린다",()=>{const l=every.filter(x=>x.to.includes("mom")),r=readList("?g=cash,nope,cash,~,balvenie&x=5h,0q,zz,0h",l);assert.deepEqual(r.items.map(x=>x.id),["cash"]);assert.deepEqual(r.cut,{0:"h"});assert.equal(readList("",l).items.length,0);assert.equal(readList("",l).answered,false);assert.equal(cleanOwn(" ~가,나 ".repeat(20)).length<=20,true);assert.ok(readList("?"+gParam(Array.from({length:30},(_,i)=>"~"+i)),l).items.length===9);});
+test("다음 명절",()=>{assert.deepEqual(nextDay("2027-01-02"),["설","2027-02-07"]);assert.equal(nextDay("2027-02-08")[0],"어버이날");});
+test("설명에 바뀔 수 있는 AI 수를 적지 않는다",()=>{for(const x of items)assert.ok(!/여섯 곳|가장 많이/.test(x.why),x.id);assert.ok(counted.ask+counted.dislike<counted.answers);});

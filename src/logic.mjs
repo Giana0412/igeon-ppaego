@@ -15,27 +15,20 @@ export function hasWord(item,w){
 // 왜 지웠는지 돌려준다. 남는 것이면 null.
 export function cutReason(item,s,reasons){
   if(s.manual.includes(item.id)) return "직접 뺐어요";
+  if(s.past?.includes(item.id)) return "지난번에 지우셔서 뺐어요";
   for(const r of s.cuts) if(item.tags.includes(r)) return reasons[r].why;
   for(const w of s.words||[]) if(hasWord(item,w)) return `‘${w}’ 빼기로 해서 지웠어요`;
   if(s.budget&&item.price&&item.price.lo>s.budget) return `${won(item.price.lo)}부터라 예산을 넘어요`;
   return null;
 }
 const lux=x=>+x.tags.includes("luxury");
-// 남은 것 중 셋. 명품은 뒤로. 예산을 골랐으면 가격을 아는 것 먼저, 그다음 꼽은 AI 가 많은 순. 종류가 겹치지 않게 고른다.
+// 남은 것 중 n개. 명품은 뒤로. 예산을 골랐으면 가격을 아는 것 먼저, 그다음 꼽은 AI 가 많은 순. 종류가 겹치지 않게 고른다.
 export function pick(list,s,reasons,n=3){
   const left=list.filter(x=>!cutReason(x,s,reasons)).sort((a,b)=>(s.budget?(!!b.price-!!a.price):0)||lux(a)-lux(b)||b.by.length-a.by.length||a.id.localeCompare(b.id));
   const out=[],kinds=new Set();
   for(const x of left) if(out.length<n&&!kinds.has(x.kind)){out.push(x);kinds.add(x.kind);}
   for(const x of left) if(out.length<n&&!out.includes(x)) out.push(x);
   return out;
-}
-// 왜 이 셋에 들었는지 한 줄로.
-export function keepReason(x,s){
-  const a=[];
-  if(s.budget&&x.price) a.push(x.price.hi&&x.price.hi<=s.budget?"예산 안이에요":"예산 안에서 살 수 있는 것부터 있어요");
-  else if(s.budget) a.push("가격을 몰라서 예산은 직접 확인해야 해요");
-  a.push(x.by.length===x.asked?"AI가 모두 꼽았어요":x.by.length*2>x.asked?"AI 절반 넘게 꼽았어요":"종류가 겹치지 않게 골랐어요");
-  return a.join(". ")+".";
 }
 export function parse(search,list,reasons){
   const p=new URLSearchParams(search),b=Number(p.get("b"));
@@ -46,3 +39,31 @@ export function query(s){
   const a=[]; if(s.budget)a.push("b="+s.budget); if(s.cuts.length)a.push("no="+s.cuts.join(",")); if(s.words.length)a.push("w="+s.words.map(encodeURIComponent).join(",")); if(s.manual.length)a.push("x="+s.manual.join(","));
   return a.length?"?"+a.join("&"):"";
 }
+
+// 보낼 목록. 현금·상품권은 앞에, 직접 적은 것은 그다음, 나머지는 종류가 겹치지 않게 아홉까지.
+export const SIZE=9;
+export function sendList(list,s,reasons){
+  const head=list.filter(x=>x.extra&&!cutReason(x,s,reasons)),own=(s.own||[]).map(own1);
+  return [...head,...own,...pick(list.filter(x=>!x.extra),s,reasons,SIZE-head.length-own.length)];
+}
+export const own1=name=>({id:"~"+name,name,kind:"직접 적음",own:true,tags:[],by:[],asked:0,price:null,why:"직접 적어 넣은 선물이에요."});
+export const cleanOwn=t=>String(t).replace(/[,~\s]+/g," ").trim().slice(0,20);
+// 받는 분이 지울 때 고르는 까닭. 주소에는 한 글자로 담는다.
+export const why4={h:["집에 있어","집에 있어요"],n:["안 써","안 써요"],p:["부담돼","부담돼요"],z:["그냥 싫어","그냥 별로예요"]};
+export const gParam=ids=>"g="+ids.map(encodeURIComponent).join(",");
+export const xParam=x=>"x="+Object.entries(x).map(([n,r])=>n+r).join(",");
+// 주소에서 목록과 지운 것을 읽는다. 모르는 값은 버린다.
+export function readList(search,list){
+  const p=new URLSearchParams(search),seen=new Set(),out=[];
+  for(const id of (p.get("g")||"").split(",")){
+    const own=id.startsWith("~")?cleanOwn(id):"",x=own?own1(own):list.find(i=>i.id===id);
+    if(x&&!seen.has(x.id)&&out.length<SIZE){seen.add(x.id);out.push(x);}
+  }
+  const cut={};
+  for(const t of (p.get("x")||"").split(",")){const m=/^(\d)([hnpz])$/.exec(t);if(m&&+m[1]<out.length)cut[m[1]]=m[2];}
+  return {items:out,cut,answered:p.has("x")};
+}
+// 명절과 어버이날. 지난 날짜는 건너뛴다.
+export const days=[["설","2027-02-07"],["어버이날","2027-05-08"],["추석","2027-09-15"],["설","2028-01-27"],["어버이날","2028-05-08"]];
+export const nextDay=today=>days.find(d=>d[1]>=today);
+export const nights=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
