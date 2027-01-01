@@ -7,7 +7,7 @@ const link=()=>new URL(`${base}pick/${who}/?${gParam(now.map(x=>x.id))}`,locatio
 function row(x){
   const li=el("li"),d=el("div"),sm=el("small"),b=el("button","link",x.own?"빼기":"바꾸기");li.dataset.id=x.id;
   if(x.own)d.append(el("span","nm",x.name));else{const a=el("a","nm",x.name);a.href=`${base}gift/${x.id}/`;d.append(a);}
-  if(x.own)sm.textContent="직접 적음";else if(x.extra)sm.textContent="이 사이트가 넣음";
+  if(x.own)sm.textContent="직접 적음";else if(x.extra)sm.textContent="AI 답 말고 따로 넣음";
   else{const a=el("a",null,`AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}`);a.href=gr(x.q);sm.append(a);}
   b.type="button";b.dataset.swap=x.id;b.setAttribute("aria-label",x.own?x.name+" 빼기":x.name+" 대신 다른 선물 넣기");d.append(sm);li.append(pic(x),d,b);return li;
 }

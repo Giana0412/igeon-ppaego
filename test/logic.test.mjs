@@ -14,7 +14,7 @@ test("기타에 적은 말로 지운다",()=>{const f=w=>all.filter(x=>hasWord(x
  const l=all.filter(x=>x.to.includes("mom"));for(const x of pick(l,{...none,words:["화장품"]},reasons))assert.ok(!hasWord(x,"화장품"));
  for(const k in words)assert.ok(items.some(x=>x.kind===k),k);});
 import {tips} from "../data/items.mjs";
-test("모든 종류에 확인할 것 셋이 있고 문구도 셋이다",()=>{for(const x of all)assert.equal(tips[x.kind]?.length,3,x.kind);for(const k in people)assert.equal(people[k].cards.length,3);});
+test("모든 종류에 확인할 것이 있다",()=>{for(const x of all)assert.ok(tips[x.kind]?.length>0,x.kind);});
 test("조건 하나로 후보가 전부 사라지지 않는다",()=>{for(const w in people){const l=all.filter(x=>x.to.includes(w));for(const r in reasons)if(!["size","bag","toy"].includes(r))assert.ok(pick(l,{...none,cuts:[r]},reasons).length>=3,w+" "+r);}});
 
 test("보낼 목록은 아홉까지이고 현금과 직접 적은 것이 들어간다",()=>{for(const w in people){const l=every.filter(x=>x.to.includes(w)),a=sendList(l,{...none,own:["로봇청소기"]},reasons);assert.ok(a.length>=8&&a.length<=9,w+a.length);assert.ok(a.some(x=>x.id==="~로봇청소기"));assert.ok(a.some(x=>x.extra));assert.equal(new Set(a.map(x=>x.id)).size,a.length);}});

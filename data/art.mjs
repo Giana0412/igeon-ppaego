@@ -1,10 +1,14 @@
 // 선물 종류마다 직접 그린 그림 (64x64). 남의 사진이나 그림은 쓰지 않는다.
-const K="#15201a",O="#dd9f33",G="#4f7a5b",L="#a9c2a4",C="#fff4d9",B="#b5694a",S="#8fb0bd",P="#e5ada0",W="#ffffff",D="#7b4a34";
-const r=(x,y,w,h,f,q=0,e="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${e}/>`;
-const c=(x,y,q,f,e="")=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${e}/>`;
-const e=(x,y,a,b,f,z="")=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${z}/>`;
-const p=(d,f,z="")=>`<path d="${d}" fill="${f}" ${z}/>`;
-const l=(d,s,w=3)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const K="#1b1b1b",O="#dd9f33",G="#4f7a5b",L="#a9c2a4",C="#fff4d9",B="#b5694a",S="#8fb0bd",P="#e5ada0",W="#ffffff",D="#7b4a34";
+// 펜으로 그린 것처럼: 면은 종이색, 선은 먹색. 작은 점과 짙은 면만 까맣게 채운다. 선은 조금씩 삐뚤게 한다.
+let seed=7;const j=(n=.7)=>{seed=(seed*16807)%2147483647;return (seed/2147483647-.5)*2*n;},f1=v=>+v.toFixed(1);
+const ink=f=>f===K||f===D?K:W,pen=(f,w=1.7)=>`fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const r=(x,y,w,h,f,q=0)=>{const s=Math.min(w,h)<7?.25:.7,a=Math.min(q,w/2,h/2),P=(u,v)=>`${f1(u+j(s))} ${f1(v+j(s))}`;
+  return `<path d="M${P(x+a,y)}L${P(x+w-a,y)}Q${f1(x+w)} ${f1(y)} ${P(x+w,y+a)}L${P(x+w,y+h-a)}Q${f1(x+w)} ${f1(y+h)} ${P(x+w-a,y+h)}L${P(x+a,y+h)}Q${f1(x)} ${f1(y+h)} ${P(x,y+h-a)}L${P(x,y+a)}Q${f1(x)} ${f1(y)} ${P(x+a,y)}Z" ${pen(ink(f),Math.min(w,h)<7?1.2:1.7)}/>`;};
+const e=(x,y,a,b,f)=>a<3.2?`<ellipse cx="${x}" cy="${y}" rx="${f1(a*.7)}" ry="${f1(b*.7)}" fill="${K}"/>`:`<ellipse cx="${f1(x+j(.4))}" cy="${f1(y+j(.4))}" rx="${f1(a+j(.5))}" ry="${f1(b+j(.5))}" transform="rotate(${f1(j(3))} ${x} ${y})" ${pen(ink(f))}/>`;
+const c=(x,y,q,f)=>e(x,y,q,q,f);
+const p=(d,f)=>`<path d="${d}" ${pen(ink(f))}/>`;
+const l=(d,s,w=3)=>`<path d="${d}" fill="none" stroke="${s===W||s===C?W:K}" stroke-width="${s===W||s===C?1.8:Math.min(w,1.8)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const art={
 "현금":["cash",r(14,8,34,26,L,2)+r(18,5,34,26,G,2)+c(35,18,7,L)+p("M8 24h48v32a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z",C)+p("M8 24l24 18 24-18v5L32 47 8 29z",O)],
 "상품권":["voucher",p("M6 16h52v10a6 6 0 0 0 0 12v10H6V38a6 6 0 0 0 0-12z",O)+l("M42 20v24",C,2.5)+r(14,23,20,5,C,1)+r(14,33,13,4,C,1)+c(50,32,3,C)],

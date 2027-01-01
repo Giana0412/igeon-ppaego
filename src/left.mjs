@@ -1,17 +1,17 @@
-import {$,data,el,gr,today,past,copy,pic} from "./util.mjs";
+import {$,data,el,gr,today,past,pic} from "./util.mjs";
 import {readList,priceText,nextDay} from "./logic.mjs";
-const {base,who,to,title,site,why4,days,cards,wk,priceKo,tips,list}=data;
+const {base,who,to,title,site,why4,days,wk,priceKo,tips,list}=data;
 const {items,cut,answered}=readList(location.search,list);
 if(items.length&&(answered||Object.keys(cut).length)){
   $("#none").hidden=true;$("#has").hidden=false;
   const keep=items.filter((x,n)=>!(n in cut)),gone=items.map((x,n)=>[x,cut[n]]).filter(a=>a[1]);
   $("#sum").textContent=!gone.length?"다 괜찮으시대요":keep.length?`${gone.length}개 지우고 ${keep.length}개 남았어요`:"다 지우셨어요";
-  $("#sub").textContent=keep.length?"남은 것은 싫지 않다는 뜻이에요. 여기서 고르면 돼요.":"물건 말고 밥 한 끼나 함께 보내는 하루는 어떤지 여쭤보세요.";
+  $("#sub").textContent=keep.length?"이 중에 사면 돼요.":"다른 선물로 목록을 다시 보내거나, 뭐가 필요하신지 전화해 보세요.";
   if(!keep.length)$(".keep").hidden=true;
   $("#keep").append(...keep.map(x=>{
     const li=el("li","pick"),h=el("h3"),m=el("p","meta"),act=el("p","act");
     if(x.own)h.textContent=x.name;else{const a=el("a",null,x.name);a.href=`${base}gift/${x.id}/`;h.append(a);}
-    if(x.own)m.textContent="직접 적은 선물";else if(x.extra)m.textContent="이 사이트가 넣은 후보";
+    if(x.own)m.textContent="직접 적은 선물";else if(x.extra)m.textContent="AI 답 말고 따로 넣은 것";
     else{const a=el("a",null,`AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}`);a.href=gr(x.q);m.append(a,` · ${priceText(x.price)}${x.price?` (${priceKo} AI 답)`:""}`);}
     li.append(pic(x),h,m);if(!x.own)li.append(el("p","why",x.why));
     if(tips[x.kind]){const d=el("details"),u=el("ul");u.append(...tips[x.kind].map(t=>el("li",null,t)));d.append(el("summary",null,x.id==="cash"?"드리기 전에 확인할 것":"사기 전에 확인할 것"),u);li.append(d);}
@@ -33,6 +33,4 @@ if(items.length&&(answered||Object.keys(cut).length)){
     const a=el("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="gift.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);
     $("#calmsg").textContent=`${+t.slice(5,7)}월 ${+t.slice(8)}일 알림 파일을 만들었어요. 열면 달력에 들어가요.`;
   });
-  let c=0;$("#nextcard").addEventListener("click",()=>{c=(c+1)%cards.length;$("#card").textContent=cards[c];});
-  $("#copycard").addEventListener("click",async e=>{const ok=await copy($("#card").textContent);e.target.textContent=ok?"복사했어요":"글을 길게 눌러 복사해 주세요";setTimeout(()=>e.target.textContent="문구 복사",2000);});
 }
