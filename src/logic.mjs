@@ -5,10 +5,18 @@ export function priceText(p){
   if(p.hi===null) return `${won(p.lo)}부터`;
   return p.lo===p.hi?`${won(p.lo)}쯤`:`${won(p.lo)}~${won(p.hi)}`;
 }
+const flat=t=>t.toLowerCase().replace(/\s+/g,"");
+export const cleanWord=t=>t.replace(/[,\s]+/g," ").trim().slice(0,12);
+// 적은 말이 이름·종류·관련 낱말에 있는지. 한 글자는 엉뚱하게 걸리지 않게 낱말이 똑같을 때만.
+export function hasWord(item,w){
+  const k=flat(w),parts=[...item.name.split(" "),...item.kind.split(/[· ]/),item.kind,...(item.words||"").split(" ")].map(flat);
+  return !!k&&(k.length===1?parts.includes(k):flat(item.name).includes(k)||parts.some(p=>p.includes(k)));
+}
 // 왜 지웠는지 돌려준다. 남는 것이면 null.
 export function cutReason(item,s,reasons){
   if(s.manual.includes(item.id)) return "직접 뺐어요";
   for(const r of s.cuts) if(item.tags.includes(r)) return reasons[r].why;
+  for(const w of s.words||[]) if(hasWord(item,w)) return `‘${w}’ 빼기로 해서 지웠어요`;
   if(s.budget&&item.price&&item.price.lo>s.budget) return `${won(item.price.lo)}부터라 예산을 넘어요`;
   return null;
 }
@@ -24,9 +32,9 @@ export function pick(list,s,reasons,n=3){
 export function parse(search,list,reasons){
   const p=new URLSearchParams(search),b=Number(p.get("b"));
   const split=k=>(p.get(k)||"").split(",").filter(Boolean);
-  return {budget:[3,5,10,20,50].includes(b)?b:0,cuts:split("no").filter(k=>reasons[k]),manual:split("x").filter(id=>list.some(i=>i.id===id))};
+  return {budget:[3,5,10,20,50].includes(b)?b:0,cuts:split("no").filter(k=>reasons[k]),words:[...new Set(split("w").map(cleanWord).filter(Boolean))].slice(0,5),manual:split("x").filter(id=>list.some(i=>i.id===id))};
 }
 export function query(s){
-  const a=[]; if(s.budget)a.push("b="+s.budget); if(s.cuts.length)a.push("no="+s.cuts.join(",")); if(s.manual.length)a.push("x="+s.manual.join(","));
+  const a=[]; if(s.budget)a.push("b="+s.budget); if(s.cuts.length)a.push("no="+s.cuts.join(",")); if(s.words.length)a.push("w="+s.words.map(encodeURIComponent).join(",")); if(s.manual.length)a.push("x="+s.manual.join(","));
   return a.length?"?"+a.join("&"):"";
 }

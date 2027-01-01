@@ -1,12 +1,12 @@
 // 정적 사이트를 dist/ 에 만든다. 외부 패키지 없음.  SITE=https://... node build.mjs
 import fs from "node:fs";import path from "node:path";
-import {items,people,reasons,ai} from "./data/items.mjs";
+import {items,people,reasons,ai,words} from "./data/items.mjs";
 import {pick,priceText} from "./src/logic.mjs";
 const SITE=(process.env.SITE||"https://giana0412.github.io/igeon-ppaego").replace(/\/$/,""),base=(process.env.BASE??new URL(SITE+"/").pathname);
 const ans=JSON.parse(fs.readFileSync("data/answers.json"));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const all=items.map(x=>{const a=ans[x.q],by=a?.named[x.entity];if(!by)throw Error(`데이터에 없는 후보: ${x.id} (${x.q} / ${x.entity})`);
-  for(const t of x.tags)if(!reasons[t])throw Error("모르는 이유 "+t);return {...x,by,asked:a.asked,question:a.text,week:a.week};});
+  for(const t of x.tags)if(!reasons[t])throw Error("모르는 이유 "+t);return {...x,words:words[x.kind]||"",by,asked:a.asked,question:a.text,week:a.week};});
 const weeks=new Set(all.map(x=>x.week));if(weeks.size!==1)throw Error("측정 주가 섞였어요: "+[...weeks]);
 const week=[...weeks][0],[Y,M,D]=week.split("-").map(Number),weekKo=`${Y}년 ${M}월 ${D}일 주`;
 const gr=q=>`https://www.genrank.com/ko-kr/q/${q}`;
@@ -21,12 +21,13 @@ const card=x=>`<li class="pick"><h3><a href="${base}gift/${x.id}/">${esc(x.name)
 function tool(who,h1,lead){
   const p=people[who],list=all.filter(x=>x.to.includes(who)).sort((a,b)=>b.by.length-a.by.length||a.id.localeCompare(b.id));
   const has=new Set(list.flatMap(x=>x.tags)),btn=g=>Object.entries(reasons).filter(([k,r])=>r.g===g&&has.has(k)).map(([k,r])=>`<button type="button" data-no="${k}" aria-pressed="false">${r.label}</button>`).join("");
-  const have=btn("have"),data=JSON.stringify({base,reasons,list:list.map(({id,name,kind,tags,why,price,by,asked})=>({id,name,kind,tags,why,price,by,asked}))}).replace(/</g,"\\u003c");
+  const have=btn("have"),data=JSON.stringify({base,reasons,list:list.map(({id,name,kind,words,tags,why,price,by,asked})=>({id,name,kind,words,tags,why,price,by,asked}))}).replace(/</g,"\\u003c");
   return {list,body:`<h1>${h1}</h1><p class="lead">${esc(lead)}</p>
 <nav aria-label="받는 분"><ul class="who">${Object.entries(people).map(([k,v])=>`<li><a href="${base}for/${k}/"${k===who?' aria-current="page"':""}>${v.name}</a></li>`).join("")}</ul></nav>
 <section class="ask" aria-label="지울 조건">
 <fieldset><legend>못 쓰는 것</legend><div class="opts">${btn("no")}</div></fieldset>
 ${have?`<fieldset><legend>이미 있는 것</legend><div class="opts">${have}</div></fieldset>`:""}
+<form id="etc"><fieldset><legend>기타</legend><div><div class="opts"><label class="sr" for="word">빼고 싶은 것 직접 적기</label><input id="word" maxlength="12" autocomplete="off" placeholder="예: 가죽, 닥스, 빵"><button type="submit">빼기</button><span id="words" class="opts"></span></div><p class="hint" id="wordmsg" role="status"></p><p class="hint">이름과 종류만 보고 지워요. 알레르기 재료는 포장에서 꼭 확인하세요.</p></div></fieldset></form>
 <fieldset><legend>예산</legend><div class="opts"><button type="button" data-b="0" aria-pressed="true">상관없음</button>${[3,5,10,20,50].map(b=>`<button type="button" data-b="${b}" aria-pressed="false">${b}만 원까지</button>`).join("")}</div></fieldset>
 </section>
 <div class="cols"><section class="keep"><h2 id="left">남은 셋</h2><p class="status" id="count" role="status">후보 ${list.length}개</p><ol id="picks">${pick(list,none,reasons).map(card).join("")}</ol><p id="empty" hidden>남은 선물이 없어요. 조건을 하나 풀어 보세요. <button class="plain" type="button" data-reset>처음부터</button></p>
@@ -53,7 +54,7 @@ ${alt.length?`<h2>뺐다면 대신</h2><ul>${alt.map(y=>`<li><a href="${base}gif
 <p><a href="${gr(x.q)}">GenRank에서 이 질문의 답 보기</a></p><p class="end"><a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(x.name)}" rel="noopener nofollow">네이버 쇼핑에서 찾기</a></p></article>`});}
 page("about/",{title:"어떻게 고르나요 | 이건 빼고",desc:"이건 빼고가 선물 후보를 모으고 지우는 방법, 가격의 출처와 한계.",body:`<article class="gift end"><h1>어떻게 고르나요</h1>
 <h2>후보 모으기</h2><p>GenRank가 ${weekKo}에 기록한 선물 질문 ${new Set(all.map(x=>x.q)).size}개의 답을 읽고, AI 여섯 곳 중 두 곳 이상이 꼽은 선물 ${all.length}개를 골랐어요. 한 곳만 꼽은 것은 넣지 않았어요.</p>
-<h2>지우기</h2><p>선물마다 술, 단맛, 향, 사이즈 같은 표시를 사람이 확인하며 달았어요. 고른 조건과 표시가 겹치면 지우고 이유를 보여 줘요.</p>
+<h2>지우기</h2><p>선물마다 술, 단맛, 향, 사이즈 같은 표시를 사람이 확인하며 달았어요. 고른 조건과 표시가 겹치면 지우고 이유를 보여 줘요. 기타 칸에 적은 말은 선물의 이름과 종류에서만 찾아요. 재료까지는 알지 못해요.</p>
 <h2>셋 남기기</h2><p>남은 것 중 꼽은 AI가 많은 순서로, 종류가 겹치지 않게 셋을 골라요. 명품은 부담이 커서 뒤로 미뤄요. 예산을 고르면 가격을 아는 것을 먼저 보여 줘요. 이 순서는 이 사이트의 규칙이고 GenRank 점수가 아니에요.</p>
 <h2>믿지 말아야 할 것</h2><ul><li>가격은 AI가 답에 적은 값이라 틀리거나 지났을 수 있어요.</li><li>많이 꼽혔다고 더 좋은 물건이라는 뜻은 아니에요.</li><li>건강이나 약에 관한 판단에는 쓰지 마세요.</li></ul>
 <h2>남는 기록</h2><p>고른 조건은 주소에만 담겨요. 서버에 저장하지 않아요.</p>

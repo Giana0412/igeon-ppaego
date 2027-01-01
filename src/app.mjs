@@ -1,4 +1,4 @@
-import {cutReason,pick,parse,query,priceText} from "./logic.mjs";
+import {cleanWord,hasWord,cutReason,pick,parse,query,priceText} from "./logic.mjs";
 const {list,reasons,base}=JSON.parse(document.getElementById("data").textContent);
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 let s=parse(location.search,list,reasons);
@@ -26,17 +26,28 @@ function draw(focus){
   $("#empty").hidden=p.length>0;
   $$("[data-no]").forEach(b=>b.setAttribute("aria-pressed",s.cuts.includes(b.dataset.no)));
   $$("[data-b]").forEach(b=>b.setAttribute("aria-pressed",s.budget===Number(b.dataset.b)));
+  $("#words").replaceChildren(...s.words.map(w=>{const b=el("button",null,w);b.type="button";b.dataset.word=w;b.setAttribute("aria-pressed","true");b.setAttribute("aria-label",w+" 조건 없애기");return b;}));
   $("#reset").hidden=!query(s);
   history.replaceState(null,"",location.pathname+query(s));
   if(focus) ($("#picks button")||$("#reset")).focus();
 }
+const say=t=>$("#wordmsg").textContent=t;
+$("#etc").addEventListener("submit",e=>{
+  e.preventDefault();const i=$("#word"),w=cleanWord(i.value);if(!w)return;
+  if(s.words.includes(w))return say(`이미 넣은 말이에요: ${w}`);
+  if(s.words.length>=5)return say("다섯 개까지 넣을 수 있어요. 하나를 눌러서 없애 주세요.");
+  const n=list.filter(x=>hasWord(x,w)).length;
+  if(!n)return say(`‘${w}’에 맞는 후보를 못 찾았어요. 아래 목록에서 직접 빼 주세요.`);
+  s.words.push(w);i.value="";say(`‘${w}’ 후보 ${n}개를 지웠어요.`);draw();
+});
 const flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.no){s.cuts=flip(s.cuts,b.dataset.no);draw();}
+  else if(b.dataset.word){s.words=s.words.filter(w=>w!==b.dataset.word);say("");draw();$("#word").focus();}
   else if(b.dataset.b!==undefined){s.budget=Number(b.dataset.b);draw();}
   else if(b.dataset.cut){s.manual=flip(s.manual,b.dataset.cut);draw(!!b.closest("#picks"));}
-  else if(b.id==="reset"||b.dataset.reset!==undefined){s={budget:0,cuts:[],manual:[]};draw();}
+  else if(b.id==="reset"||b.dataset.reset!==undefined){s={budget:0,cuts:[],words:[],manual:[]};say("");draw();}
   else if(b.dataset.copy){
     const t=b.dataset.copy==="link"?location.href:$("#card").textContent,old=b.textContent;
     try{await navigator.clipboard.writeText(t);b.textContent="복사했어요";}catch{b.textContent="복사가 안 됐어요. 직접 선택해 주세요";}
