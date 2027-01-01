@@ -17,3 +17,7 @@ export async function share(text,url){
   return await copy(text+"\n"+url)?"copied":"failed";
 }
 document.documentElement.classList.add("js");
+export function pic(x){
+  const n="http://www.w3.org/2000/svg",s=document.createElementNS(n,"svg"),u=document.createElementNS(n,"use");
+  s.setAttribute("class","art");s.setAttribute("aria-hidden","true");u.setAttribute("href",`${data.base}art.svg#${x.art||"gift"}`);s.append(u);return s;
+}

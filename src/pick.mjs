@@ -1,4 +1,4 @@
-import {$,data,el,share} from "./util.mjs";
+import {$,data,el,share,pic} from "./util.mjs";
 import {readList,gParam,xParam} from "./logic.mjs";
 const {base,who,tone,why4,first,list}=data,pol=tone==="polite"?1:0;
 let {items,cut}=readList(location.search,list);if(!items.length)items=first.map(id=>list.find(x=>x.id===id));
@@ -10,7 +10,7 @@ function count(){
   history.replaceState(null,"",link("pick"));
 }
 $("#rows").replaceChildren(...items.map((x,n)=>{
-  const li=el("li"),b=el("button","tap"),w=el("div","whys");b.type="button";b.append(el("span",null,x.name));
+  const li=el("li"),b=el("button","tap"),w=el("div","whys");b.type="button";b.append(pic(x),el("span",null,x.name));
   for(const [k,v] of Object.entries(why4)){const c=el("button",null,v[pol]);c.type="button";c.dataset.k=k;w.append(c);
     c.addEventListener("click",()=>{cut[n]=cut[n]===k?"z":k;show();});}
   const show=()=>{const on=n in cut;li.classList.toggle("gone",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",x.name+(on?", 지움":""));w.hidden=!on;

@@ -48,6 +48,7 @@ python3 -m http.server 4173 -d dist
 | 파일 | 하는 일 |
 |---|---|
 | `data/items.mjs` | 후보, 받는 분, 지우는 이유 |
+| `data/art.mjs` | 선물 종류마다 직접 그린 그림 (Claude로 만든 SVG 코드, 남의 사진 없음) |
 | `src/logic.mjs` | 목록을 고르고 주소에 담는 규칙 (빌드와 브라우저가 함께 씀) |
 | `src/send.mjs` `pick.mjs` `left.mjs` | 보내는 화면, 지우는 화면, 남은 것 화면 |
 | `build.mjs` | 정적 페이지, 사이트맵 |

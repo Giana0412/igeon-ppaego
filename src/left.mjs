@@ -1,4 +1,4 @@
-import {$,data,el,gr,today,past,copy} from "./util.mjs";
+import {$,data,el,gr,today,past,copy,pic} from "./util.mjs";
 import {readList,priceText,nextDay} from "./logic.mjs";
 const {base,who,to,title,site,why4,days,cards,wk,priceKo,tips,list}=data;
 const {items,cut,answered}=readList(location.search,list);
@@ -13,11 +13,11 @@ if(items.length&&(answered||Object.keys(cut).length)){
     if(x.own)h.textContent=x.name;else{const a=el("a",null,x.name);a.href=`${base}gift/${x.id}/`;h.append(a);}
     if(x.own)m.textContent="직접 적은 선물";else if(x.extra)m.textContent="이 사이트가 넣은 후보";
     else{const a=el("a",null,`AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}`);a.href=gr(x.q);m.append(a,` · ${priceText(x.price)}${x.price?` (${priceKo} AI 답)`:""}`);}
-    li.append(h,m);if(!x.own)li.append(el("p","why",x.why));
+    li.append(pic(x),h,m);if(!x.own)li.append(el("p","why",x.why));
     if(tips[x.kind]){const d=el("details"),u=el("ul");u.append(...tips[x.kind].map(t=>el("li",null,t)));d.append(el("summary",null,x.id==="cash"?"드리기 전에 확인할 것":"사기 전에 확인할 것"),u);li.append(d);}
     if(x.id!=="cash"){const a=el("a",null,"파는 곳 찾기");a.href="https://search.shopping.naver.com/search/all?query="+encodeURIComponent(x.name);a.target="_blank";a.rel="noopener nofollow";act.append(a);li.append(act);}
     return li;}));
-  $("#cut").append(...gone.map(([x,k])=>{const li=el("li","out"),d=el("div"),n=el("span","nm");n.append(el("a",null,x.name));d.append(n,el("span","reason",why4[k][1]));li.append(d);return li;}));
+  $("#cut").append(...gone.map(([x,k])=>{const li=el("li","out"),d=el("div"),n=el("span","nm");n.append(el("a",null,x.name));li.append(pic(x));d.append(n,el("span","reason",why4[k][1]));li.append(d);return li;}));
   if(!gone.length){$("#cut").append(el("li",null,"없어요"));$("#keepcut").disabled=true;}
   const ids=gone.map(a=>a[0].id).filter(i=>!i.startsWith("~"));
   const noted=()=>ids.length&&ids.every(i=>past(who).includes(i));

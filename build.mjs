@@ -2,6 +2,7 @@
 import fs from "node:fs";import path from "node:path";
 import {people,reasons,ai,tips,priceWeek,counted} from "./data/items.mjs";
 import {all,ans} from "./data/load.mjs";
+import {artId,sprite,art} from "./data/art.mjs";
 import {sendList,priceText,why4,days} from "./src/logic.mjs";
 const SITE=(process.env.SITE||"https://giana0412.github.io/igeon-ppaego").replace(/\/$/,""),base=(process.env.BASE??new URL(SITE+"/").pathname);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -15,18 +16,20 @@ function page(p,{title,desc,body,og="site",ld,script="",list=true}){
   const url=`${SITE}/${p}`;if(list&&!p.endsWith(".html"))urls.push(url);
   out(p.endsWith(".html")?p:p+"index.html",`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="이건 빼고"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og/${og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#e6ebe4"><link rel="icon" href="${base}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="${base}style.css">${ld?`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>`:""}</head><body><header><div class="wrap"><a class="logo" href="${base}"><i>이건</i> 빼고</a><nav><a href="${base}about/">어떻게 고르나요</a></nav></div></header><main class="wrap">${body}</main><footer><div class="wrap"><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a> · ${weekKo} 측정</p><p>후보를 고르고 지우는 규칙은 이 사이트가 만들었어요. GenRank의 순위나 추천이 아니에요.</p></div></footer>${script}</body></html>`);
 }
+for(const x of all)if(!art[x.kind])throw Error("그림 없음: "+x.kind);
+const pic=(x,c="art")=>`<svg class="${c}" aria-hidden="true"><use href="${base}art.svg#${artId(x.kind)}"/></svg>`;
 const none={budget:0,cuts:[],words:[],manual:[]};
 const json=o=>JSON.stringify(o).replace(/</g,"\\u003c");
 const scripts=(data,f)=>`<script type="application/json" id="data">${json(data)}</script><script type="module" src="${base}${f}"></script>`;
 const forWho=who=>all.filter(x=>x.to.includes(who)).sort((a,b)=>b.by.length-a.by.length||a.id.localeCompare(b.id));
 const src=x=>x.extra?"이 사이트가 넣음":`<a href="${gr(x.q)}">AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}</a>`;
-const row=x=>`<li data-id="${x.id}"><div><a class="nm" href="${base}gift/${x.id}/">${esc(x.name)}</a><small>${src(x)}</small></div><button class="link" type="button" data-swap="${x.id}" aria-label="${esc(x.name)} 대신 다른 선물 넣기">바꾸기</button></li>`;
+const row=x=>`<li data-id="${x.id}">${pic(x)}<div><a class="nm" href="${base}gift/${x.id}/">${esc(x.name)}</a><small>${src(x)}</small></div><button class="link" type="button" data-swap="${x.id}" aria-label="${esc(x.name)} 대신 다른 선물 넣기">바꾸기</button></li>`;
 function sender(who,h1,lead){
   const p=people[who],list=forWho(who),has=new Set(list.flatMap(x=>x.tags));
   const btn=g=>Object.entries(reasons).filter(([k,r])=>r.g===g&&has.has(k)&&(!r.only||r.only.includes(who))).map(([k,r])=>`<button type="button" data-no="${k}" aria-pressed="false">${r.label}</button>`).join("");
   const group=(name,g)=>btn(g)?`<fieldset><legend>${name}</legend><div class="opts">${btn(g)}</div></fieldset>`:"";
   const first=sendList(list,none,reasons);
-  const data={base,who,to:p.to,ask:p.ask,wk,reasons,days,list:list.map(({id,q,name,kind,words,tags,why,price,by,asked,extra,to})=>({id,q,name,kind,words,tags,why,price,by,asked,extra}))};
+  const data={base,who,to:p.to,ask:p.ask,wk,reasons,days,list:list.map(({id,q,name,kind,words,tags,why,price,by,asked,extra,to})=>({art:artId(kind),id,q,name,kind,words,tags,why,price,by,asked,extra}))};
   return {list,body:`<div class="top"><div><h1>${h1}</h1><p class="lead">${esc(lead)}</p>
 <nav aria-label="받는 분"><ul class="who">${Object.entries(people).map(([k,v])=>`<li><a href="${base}for/${k}/"${k===who?' aria-current="page"':""}>${v.name}</a></li>`).join("")}</ul></nav></div>
 <section class="sheet" aria-labelledby="ask"><p class="from">${p.to}에게 이렇게 보여요</p><h2 id="ask">${p.ask}</h2><ol class="nine" id="nine">${first.map(row).join("")}</ol><p class="hint" id="msg" role="status"></p>
@@ -43,10 +46,10 @@ const proof=`<section class="proof"><h2>왜 싫은 것을 묻나요</h2><p class
 const why=`<section class="note"><h2>후보는 어디서</h2><div><p>GenRank가 매주 AI 여섯 곳에 물은 선물 질문에서 두 곳 이상이 꼽은 것만 가져왔어요. 현금과 상품권은 이 사이트가 넣었어요. <a href="https://www.wikitree.co.kr/articles/1135532">카카오페이 이용자 2만 7,095명 중 89%</a>가 어버이날 선물로 현금을 가장 좋아한다고 답했거든요.</p></div></section>`;
 function receiver(who){
   const p=people[who],list=forWho(who),first=sendList(list,none,reasons);
-  const rw=x=>`<li><button class="tap" type="button" aria-pressed="false"><span>${esc(x.name)}</span></button></li>`;
+  const rw=x=>`<li><button class="tap" type="button" aria-pressed="false">${pic(x)}<span>${esc(x.name)}</span></button></li>`;
   page(`pick/${who}/`,{title:`${p.ask} | 이건 빼고`,desc:"마음에 안 드는 선물을 누르면 줄이 그어져요. 가입은 없어요.",og:"ask-"+who,list:false,
   body:`<div class="pickpage"><h1>${p.ask}</h1><p class="lead">누르면 줄이 그어져요. 다시 누르면 돌아와요.</p><ol id="rows">${first.map(rw).join("")}</ol><noscript><p>줄을 그으려면 자바스크립트를 켜야 해요.</p></noscript><p class="hint end2">지운 것은 아래 단추로 보낼 때만 전해져요. 이 사이트에는 저장되지 않아요.</p><div class="bar"><p id="cnt" role="status">아직 안 지웠어요</p><button class="main" type="button" id="back">이대로 답장하기</button></div></div>`,
-  script:scripts({base,who,tone:p.tone,why4,first:first.map(x=>x.id),list:list.map(({id,name})=>({id,name}))},"pick.mjs")});
+  script:scripts({base,who,tone:p.tone,why4,first:first.map(x=>x.id),list:list.map(({id,name,kind})=>({id,name,art:artId(kind)}))},"pick.mjs")});
 }
 function result(who){
   const p=people[who],list=forWho(who);
@@ -56,7 +59,7 @@ function result(who){
 <div class="next"><h2>다음에도 쓰기</h2><p>지우신 것을 이 기기에 적어 두면 다음 목록에서 저절로 빠져요.</p><p><button class="plain" type="button" id="keepcut">지운 것 기억하기</button></p><p class="hint" id="memo" role="status"></p>
 <form id="cal"><label for="day">다음 선물 날</label><div class="opts"><input type="date" id="day"><button type="submit">일주일 전 알림 받기</button></div><p class="hint" id="calmsg" role="status"></p></form></div>
 <div class="send"><p class="t">같이 보낼 말</p><p id="card">${esc(p.cards[0])}</p><button class="plain" type="button" id="copycard">문구 복사</button><button class="plain" type="button" id="nextcard">다른 문구</button></div></section></div></div>`,
-  script:scripts({base,who,to:p.to,title:p.title,site:SITE,why4,days,cards:p.cards,ai,wk,priceKo:`${PM}/${PD} 주`,tips:Object.fromEntries([...new Set(list.map(x=>x.kind))].map(k=>[k,tips[k]])),list:list.map(({id,q,name,kind,why,price,by,asked,extra})=>({id,q,name,kind,why,price,by,asked,extra}))},"left.mjs")});
+  script:scripts({base,who,to:p.to,title:p.title,site:SITE,why4,days,cards:p.cards,ai,wk,priceKo:`${PM}/${PD} 주`,tips:Object.fromEntries([...new Set(list.map(x=>x.kind))].map(k=>[k,tips[k]])),list:list.map(({id,q,name,kind,why,price,by,asked,extra})=>({art:artId(kind),id,q,name,kind,why,price,by,asked,extra}))},"left.mjs")});
 }
 fs.rmSync("dist",{recursive:true,force:true});
 {const t=sender("mom","“아무거나” 대신<br><span class=\"strike\">싫은 것</span>을 물어보세요","선물 아홉 개를 링크로 보내면 받는 분이 싫은 것에 줄을 그어요. 남은 것 중에 사면 돼요.");
@@ -66,12 +69,12 @@ for(const [k,p] of Object.entries(people)){
  page(`for/${k}/`,{title:`${p.title}, 싫은 것부터 물어보기 | 이건 빼고`,desc:`${p.title} 후보 ${t.list.length}개 중 아홉 개까지 골라 보내고, 받는 분이 싫은 것을 지우게 하세요. ${t.list.filter(x=>!x.extra).slice(0,3).map(x=>x.name).join(", ")} 등.`,og:k,body:t.body,script:t.script,
  ld:{"@context":"https://schema.org","@type":"ItemList",name:`${p.title} 후보`,itemListElement:t.list.map((x,n)=>({"@type":"ListItem",position:n+1,name:x.name,url:`${SITE}/gift/${x.id}/`}))}});
  receiver(k);result(k);}
-for(const x of all.filter(x=>x.extra)) page(`gift/${x.id}/`,{title:`${x.name} 선물, 이럴 땐 빼세요 | 이건 빼고`,desc:`${x.name}: ${x.why}`,og:x.to[0],body:`<article class="gift"><p class="crumb">${x.to.map(t=>`<a href="${base}for/${t}/">${people[t].title}</a>`).join(" · ")}</p><h1>${x.name}</h1><p class="big">${x.why}</p><h2>왜 넣었나</h2><p>AI 답에서 가져온 후보가 아니라 이 사이트가 넣었어요. <a href="https://www.wikitree.co.kr/articles/1135532">2026년 어버이날 카카오페이 설문 기사</a>에서 현금이 89%, 물건이 5%였어요. 송금 앱 이용자에게 물은 것이라 현금 쪽으로 기울었을 수 있어요.</p><h2>드리기 전에 확인할 것</h2><ul>${tips[x.kind].map(t=>`<li>${t}</li>`).join("")}</ul><p class="end"><a href="${base}for/${x.to[0]}/">다른 후보와 함께 보내기</a></p></article>`});
+for(const x of all.filter(x=>x.extra)) page(`gift/${x.id}/`,{title:`${x.name} 선물, 이럴 땐 빼세요 | 이건 빼고`,desc:`${x.name}: ${x.why}`,og:x.to[0],body:`<article class="gift"><p class="crumb">${x.to.map(t=>`<a href="${base}for/${t}/">${people[t].title}</a>`).join(" · ")}</p>${pic(x,"art big-art")}<h1>${x.name}</h1><p class="big">${x.why}</p><h2>왜 넣었나</h2><p>AI 답에서 가져온 후보가 아니라 이 사이트가 넣었어요. <a href="https://www.wikitree.co.kr/articles/1135532">2026년 어버이날 카카오페이 설문 기사</a>에서 현금이 89%, 물건이 5%였어요. 송금 앱 이용자에게 물은 것이라 현금 쪽으로 기울었을 수 있어요.</p><h2>드리기 전에 확인할 것</h2><ul>${tips[x.kind].map(t=>`<li>${t}</li>`).join("")}</ul><p class="end"><a href="${base}for/${x.to[0]}/">다른 후보와 함께 보내기</a></p></article>`});
 for(const x of real){
  const skip=x.tags.map(t=>reasons[t]),no=skip.filter(r=>r.g==="no").map(r=>r.label),how=skip.filter(r=>r.g==="how").map(r=>r.label),have=skip.filter(r=>r.g==="have").map(r=>`${r.label}, 이미 있을 때`);
  const alt=real.filter(y=>y.id!==x.id&&y.kind!==x.kind&&y.to.includes(x.to[0])&&!y.tags.some(t=>x.tags.includes(t))).sort((a,b)=>a.tags.includes("luxury")-b.tags.includes("luxury")||b.by.length-a.by.length).slice(0,3);
  page(`gift/${x.id}/`,{title:`${x.name} 선물, 이럴 땐 빼세요 | 이건 빼고`,desc:`${x.name}: AI ${x.asked}곳 중 ${x.by.length}곳이 꼽았어요. ${priceText(x.price)}. 빼야 할 때와 대신 드릴 선물.`,og:x.to[0],
- body:`<article class="gift"><p class="crumb">${x.to.map(t=>`<a href="${base}for/${t}/">${people[t].title}</a>`).join(" · ")}</p><h1>${esc(x.name)}</h1><p class="big">${esc(x.why)}</p>
+ body:`<article class="gift"><p class="crumb">${x.to.map(t=>`<a href="${base}for/${t}/">${people[t].title}</a>`).join(" · ")}</p>${pic(x,"art big-art")}<h1>${esc(x.name)}</h1><p class="big">${esc(x.why)}</p>
 <h2>이럴 땐 빼세요</h2>${skip.length?`<ul>${[...have,...no,...how].map(r=>`<li>${r}</li>`).join("")}</ul>`:`<p>크게 걸리는 조건은 찾지 못했어요. 이미 있는지만 확인하세요.</p>`}
 ${alt.length?`<h2>뺐다면 대신</h2><ul>${alt.map(y=>`<li><a href="${base}gift/${y.id}/">${esc(y.name)}</a> (${priceText(y.price)})</li>`).join("")}</ul>`:""}
 <h2>사기 전에 확인할 것</h2><ul>${tips[x.kind].map(t=>`<li>${t}</li>`).join("")}</ul>
@@ -83,10 +86,12 @@ page("about/",{title:"어떻게 고르나요 | 이건 빼고",desc:"이건 빼�
 <h2>아홉 개 고르기</h2><p>꼽은 AI가 많은 순서로, 종류가 겹치지 않게 골라요. 명품은 부담이 커서 뒤로 미뤄요. 예산을 고르면 가격을 아는 것을 먼저 보여 줘요. 이 순서는 이 사이트의 규칙이고 GenRank 점수가 아니에요.</p>
 <h2>믿지 말아야 할 것</h2><ul><li>가격은 ${priceKo}에 AI가 답에 적은 값이라 틀리거나 지났을 수 있어요.</li><li>많이 꼽혔다고 더 좋은 물건이라는 뜻은 아니에요.</li><li>건강이나 약에 관한 판단에는 쓰지 마세요.</li></ul>
 <h2>확인할 것 목록</h2><p>선물마다 나오는 ‘확인할 것’은 AI 답이 아니라 이 사이트가 종류별로 쓴 안내예요.</p>
+<h2>그림</h2><p>선물 그림은 종류를 알아보기 쉽게 이 사이트가 그렸어요. 실제 상품의 모양과는 달라요.</p>
 <h2>남는 기록</h2><p>목록과 지운 것은 링크 주소에 담겨 오가요. 링크를 가진 사람은 누구나 볼 수 있어요. 서버에는 저장하지 않고, ‘지운 것 기억하기’를 누르면 그 기기에만 남아요.</p>
 <h2>물어본 질문</h2><ul>${[...new Set(real.map(x=>x.q))].map(k=>`<li><a href="${gr(k)}">${esc(ans[k].text)}</a></li>`).join("")}</ul></article>`});
 page("404.html",{title:"없는 페이지예요 | 이건 빼고",desc:"찾는 페이지가 없어요.",body:`<h1>이 페이지는 빠졌어요</h1><p class="lead end"><a href="${base}">선물 고르러 가기</a></p>`});
 for(const f of ["style.css","send.mjs","pick.mjs","left.mjs","util.mjs","logic.mjs"])out(f,fs.readFileSync("src/"+f));
+out("art.svg",sprite());
 out("icon.svg",`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#15201a"/><path d="M8 10h16M8 22h16" stroke="#fff" stroke-width="3"/><path d="M4 16h24" stroke="#ff5a47" stroke-width="4"/></svg>`);
 out("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 out("sitemap.xml",`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u=>`<url><loc>${u}</loc></url>`).join("")}</urlset>`);out(".nojekyll","");
