@@ -15,7 +15,7 @@ if(items.length&&(answered||Object.keys(cut).length)){
     else{const a=el("a",null,`AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}`);a.href=gr(x.q);m.append(a,` · ${priceText(x.price)}${x.price?` (${priceKo} AI 답)`:""}`);}
     li.append(pic(x),h,m);if(!x.own)li.append(el("p","why",x.why));
     if(tips[x.kind]){const d=el("details"),u=el("ul");u.append(...tips[x.kind].map(t=>el("li",null,t)));d.append(el("summary",null,x.id==="cash"?"드리기 전에 확인할 것":"사기 전에 확인할 것"),u);li.append(d);}
-    if(x.id!=="cash"){const a=el("a",null,"파는 곳 찾기");a.href="https://search.shopping.naver.com/search/all?query="+encodeURIComponent(x.name);a.target="_blank";a.rel="noopener nofollow";act.append(a);li.append(act);}
+    if(x.id!=="cash"){const a=el("a",null,"네이버에서 찾기");a.href="https://search.naver.com/search.naver?query="+encodeURIComponent(x.name);a.target="_blank";a.rel="noopener nofollow";act.append(a);li.append(act);}
     return li;}));
   $("#cut").append(...gone.map(([x,k])=>{const li=el("li","out"),d=el("div"),n=el("span","nm");n.append(el("a",null,x.name));li.append(pic(x));d.append(n,el("span","reason",why4[k][1]));li.append(d);return li;}));
   if(!gone.length){$("#cut").append(el("li",null,"없어요"));$("#keepcut").disabled=true;}
