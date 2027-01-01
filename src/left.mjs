@@ -1,4 +1,4 @@
-import {$,data,el,gr,today,past,pic} from "./util.mjs";
+import {$,data,el,gr,today,past,pic,alarm} from "./util.mjs";
 import {readList,priceText,nextDay} from "./logic.mjs";
 const {base,who,to,title,site,why4,days,wk,priceKo,tips,list}=data;
 const {items,cut,answered}=readList(location.search,list);
@@ -11,7 +11,7 @@ if(items.length&&(answered||Object.keys(cut).length)){
   $("#keep").append(...keep.map(x=>{
     const li=el("li","pick"),h=el("h3"),m=el("p","meta"),act=el("p","act");
     if(x.own)h.textContent=x.name;else{const a=el("a",null,x.name);a.href=`${base}gift/${x.id}/`;h.append(a);}
-    if(x.own)m.textContent="직접 적은 선물";else if(x.extra)m.textContent="AI 답 말고 따로 넣은 것";
+    if(x.own)m.textContent="직접 적은 선물";else if(x.extra)m.textContent="브랜드가 아니라 따로 넣음";
     else{const a=el("a",null,`AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}`);a.href=gr(x.q);m.append(a,` · ${priceText(x.price)}${x.price?` (${priceKo} AI 답)`:""}`);}
     li.append(pic(x),h,m);if(!x.own)li.append(el("p","why",x.why));
     if(tips[x.kind]){const d=el("details"),u=el("ul");u.append(...tips[x.kind].map(t=>el("li",null,t)));d.append(el("summary",null,x.id==="cash"?"드리기 전에 확인할 것":"사기 전에 확인할 것"),u);li.append(d);}
@@ -26,11 +26,7 @@ if(items.length&&(answered||Object.keys(cut).length)){
   const nd=nextDay(today());$("#day").min=today();if(nd&&["mom","dad","elders"].includes(who)){$("#day").value=nd[1];$("label[for=day]").textContent=`다음 선물 날 (${nd[0]})`;$("#day").addEventListener("change",()=>$("label[for=day]").textContent="다음 선물 날");}
   $("#cal").addEventListener("submit",e=>{
     e.preventDefault();const v=$("#day").value;if(!v){$("#calmsg").textContent="날짜를 골라 주세요.";return;}
-    const d=new Date(v+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-7);
-    let t=d.toISOString().slice(0,10);if(t<today())t=today();
-    const day=t.replaceAll("-",""),n=new Date(t+"T00:00:00Z");n.setUTCDate(n.getUTCDate()+1);
-    const url=`${site}/for/${who}/`,ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//igeon-ppaego//KO","BEGIN:VEVENT",`UID:${who}-${v}@igeon-ppaego`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,"")}`,`DTSTART;VALUE=DATE:${day}`,`DTEND;VALUE=DATE:${n.toISOString().slice(0,10).replaceAll("-","")}`,`SUMMARY:${title} 고르기`,`DESCRIPTION:싫은 것부터 물어보기 ${url}`,`URL:${url}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:선물 고르기","TRIGGER:PT10H","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
-    const a=el("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="gift.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);
+    const t=alarm({who,title,site,v});
     $("#calmsg").textContent=`${+t.slice(5,7)}월 ${+t.slice(8)}일 알림 파일을 만들었어요. 열면 달력에 들어가요.`;
   });
 }

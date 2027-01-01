@@ -152,7 +152,7 @@ export const tips={
 
 // 가격을 읽은 주. 꼽은 AI 수는 새 주에 저절로 바뀌지만 가격과 설명은 이 주의 답에서 옮긴 것이다.
 export const priceWeek="2026-12-27";
-// AI 후보가 아니라 따로 넣은 두 가지. 받고 싶은 선물 설문에서 현금이 1위라 넣었다.
+// GenRank 는 브랜드를 세므로 현금과 상품권은 집계에 없다. 답 글에는 나온다. 받고 싶은 선물 설문에서 현금이 1위라 따로 넣었다.
 export const extras=[
  {id:"cash",name:"현금 봉투",kind:"현금",to:["mom","dad","elders","baby","school"],tags:[],why:"카카오페이 이용자 2만 7,095명 중 89%가 어버이날 가장 좋은 선물로 현금을 골랐어요.",price:null,extra:true},
  {id:"voucher",name:"백화점 상품권",kind:"상품권",to:["mom","dad","elders","home","baby","school","thanks"],tags:[],why:"받는 분이 직접 고를 수 있어요. 취향을 모를 때 덜 틀려요.",price:null,extra:true},
@@ -160,4 +160,7 @@ export const extras=[
 tips["현금"]=["새 돈으로 바꿀 시간이 있는지"];
 tips["상품권"]=["받는 분 집 가까이에 쓸 곳이 있는지","종이와 모바일 중 무엇이 편하신지","쓸 수 있는 기간"];
 // 부모님 선물 질문 두 개의 답을 10주 치 읽고 센 것 (scripts/count.md)
-export const counted={from:"2026-10-25",to:"2026-12-27",answers:144,ask:7,dislike:0,q:["products-best-general-2","health-best-general-4"]};
+export const counted={from:"2026-10-25",to:"2026-12-27",answers:144,ask:7,dislike:0,
+ // 부모님이 가장 받고 싶은 것은 현금이라고 적은 답 7편. h·c 는 홍삼(정관장)과 현금(용돈)이 답 글자 수의 몇 % 자리에 처음 나오는지 (scripts/count.md)
+ cash:[["Claude","11/8",0,8,73],["Gemini","11/22",0,8,91],["GPT","11/29",0,10,75],["GPT","12/6",0,13,66],["GPT","12/13",0,10,74],["Gemini","12/20",0,8,96],["Gemini","12/27",1,14,91]],
+ q:["products-best-general-2","health-best-general-4"]};

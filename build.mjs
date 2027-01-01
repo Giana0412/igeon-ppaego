@@ -22,17 +22,17 @@ const none={budget:0,cuts:[],words:[],manual:[]};
 const json=o=>JSON.stringify(o).replace(/</g,"\\u003c");
 const scripts=(data,f)=>`<script type="application/json" id="data">${json(data)}</script><script type="module" src="${base}${f}"></script>`;
 const forWho=who=>all.filter(x=>x.to.includes(who)).sort((a,b)=>b.by.length-a.by.length||a.id.localeCompare(b.id));
-const src=x=>x.extra?"AI 답 말고 따로 넣음":`<a href="${gr(x.q)}">AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}</a>`;
+const src=x=>x.extra?"브랜드가 아니라 따로 넣음":`<a href="${gr(x.q)}">AI ${x.asked}곳 중 ${x.by.length}곳 · ${wk}</a>`;
 const row=x=>`<li data-id="${x.id}">${pic(x)}<div><a class="nm" href="${base}gift/${x.id}/">${esc(x.name)}</a><small>${src(x)}</small></div><button class="link" type="button" data-swap="${x.id}" aria-label="${esc(x.name)} 대신 다른 선물 넣기">바꾸기</button></li>`;
 function sender(who,h1,lead){
   const p=people[who],list=forWho(who),has=new Set(list.flatMap(x=>x.tags));
   const btn=g=>Object.entries(reasons).filter(([k,r])=>r.g===g&&has.has(k)&&(!r.only||r.only.includes(who))).map(([k,r])=>`<button type="button" data-no="${k}" aria-pressed="false">${r.label}</button>`).join("");
   const group=(name,g)=>btn(g)?`<fieldset><legend>${name}</legend><div class="opts">${btn(g)}</div></fieldset>`:"";
   const first=sendList(list,none,reasons);
-  const data={base,who,to:p.to,ask:p.ask,wk,reasons,days,list:list.map(({id,q,name,kind,words,tags,why,price,by,asked,extra,to})=>({art:artId(kind),id,q,name,kind,words,tags,why,price,by,asked,extra}))};
+  const data={base,who,to:p.to,ask:p.ask,wk,week,title:p.title,site:SITE,reasons,days,list:list.map(({id,q,name,kind,words,tags,why,price,by,asked,extra,to})=>({art:artId(kind),id,q,name,kind,words,tags,why,price,by,asked,extra}))};
   return {list,body:`<div class="top"><div><h1>${h1}</h1><p class="lead">${esc(lead)}</p>
-<nav aria-label="받는 분"><ul class="who">${Object.entries(people).map(([k,v])=>`<li><a href="${base}for/${k}/"${k===who?' aria-current="page"':""}>${v.name}</a></li>`).join("")}</ul></nav></div>
-<section class="sheet" aria-labelledby="ask"><p class="from">${p.to}에게 이렇게 보여요</p><h2 id="ask">${p.ask}</h2><ol class="nine" id="nine">${first.map(row).join("")}</ol><p class="hint" id="msg" role="status"></p>
+<nav aria-label="받는 분"><ul class="who">${Object.entries(people).map(([k,v])=>`<li><a href="${base}for/${k}/"${k===who?' aria-current="page"':""}>${v.name}</a></li>`).join("")}</ul></nav><div id="band" class="band" hidden></div></div>
+<section class="sheet" aria-labelledby="ask"><p class="from">${p.to}에게 이렇게 보여요</p><h2 id="ask">${p.ask}</h2><ol class="nine" id="nine">${first.map(row).join("")}</ol><p class="hint" id="fresh" role="status"></p><p class="hint" id="msg" role="status"></p>
 <div class="bar"><button class="main" type="button" id="send">${p.to}에게 보내기</button><a class="link" id="peek" href="${base}pick/${who}/?g=${first.map(x=>x.id).join(",")}">받는 화면 보기</a></div></section>${proof}</div>
 <section class="ask js-only"><h2>보내기 전에 바꾸고 싶다면</h2>
 <fieldset><legend>예산</legend><div class="opts"><button type="button" data-b="0" aria-pressed="true">상관없음</button>${[3,5,10,20,50].map(b=>`<button type="button" data-b="${b}" aria-pressed="false">${b}만 원까지</button>`).join("")}</div></fieldset>
@@ -42,8 +42,12 @@ function sender(who,h1,lead){
 ${why}`,script:scripts(data,"send.mjs")};
 }
 const [CF,CT]=[counted.from,counted.to].map(d=>d.split("-").map(Number)).map(([y,m,d])=>`${y}년 ${m}월 ${d}일`);
-const proof=`<section class="proof"><h2>AI에게 부모님 선물을 물으면</h2><p class="fact">답 ${counted.answers}편 중 부모님께 먼저 물어보라고 한 답은 ${counted.ask}편. <b>싫은 것을 물어보라고 한 답은 ${counted.dislike===0?"하나도 없었어요":counted.dislike+"편"}.</b></p><p>${CF} 주부터 ${CT} 주까지 <a href="${gr(counted.q[0])}">부모님 선물</a>과 <a href="${gr(counted.q[1])}">부모님 건강 선물</a> 질문에 나온 답이에요. Claude로 읽어 가며 셌어요.</p></section>`;
-const why=`<section class="note"><h2>후보는 어디서</h2><div><p>GenRank가 매주 AI 여섯 곳에 물은 선물 질문에서 두 곳 이상이 꼽은 것만 가져왔어요. 현금과 상품권은 AI 답에 없어도 따로 넣었어요. <a href="https://www.wikitree.co.kr/articles/1135532">카카오페이 설문</a>에서 이용자 2만 7,095명 중 89%가 어버이날 선물로 현금을 골랐어요.</p></div></section>`;
+const strip=([name,w,q,h,c])=>`<li><a href="${gr(counted.q[q])}">${name} ${w}</a><svg viewBox="0 0 300 26" role="img" aria-label="홍삼은 ${h}% 자리, 현금은 ${c}% 자리"><path d="M4 14c60-2 120 2 180 0s80-1 112 0" fill="none" stroke="#b5b5b5" stroke-width="2"/><circle cx="${4+h*2.92}" cy="14" r="6.5" fill="#1b1b1b"/><circle cx="${4+c*2.92}" cy="14" r="6.5" fill="#fff" stroke="#d0281a" stroke-width="3.4"/></svg></li>`;
+const proof=`<section class="proof"><h2>AI도 알고 있었어요</h2><p class="fact">“부모님이 제일 받고 싶은 건 현금”이라고 쓴 답이 ${counted.cash.length}편 있어요. <b>${counted.cash.length}편 모두 홍삼을 먼저 적고, 현금은 뒤에 적었어요.</b></p>
+<p class="key"><span><i class="dot"></i>홍삼이 처음 나온 곳</span><span><i class="dot c"></i>현금이 처음 나온 곳</span></p><ul class="strips">${counted.cash.map(strip).join("")}</ul><p class="ends"><span>답의 처음</span><span>끝</span></p>
+<p>싫은 것을 물어보라고 한 답은 ${counted.answers}편 중 ${counted.dislike===0?"한 편도 없었어요":counted.dislike+"편이었어요"}. 그래서 직접 물어봐요.</p>
+<p class="hint">${CF} 주부터 ${CT} 주까지 <a href="${gr(counted.q[0])}">부모님 선물</a>과 <a href="${gr(counted.q[1])}">부모님 건강 선물</a> 질문에 나온 답 ${counted.answers}편을 Claude로 읽어 가며 셌어요. 위 ${counted.cash.length}편 중 ${counted.cash.filter(x=>x[2]===0).length}편은 브랜드를 물은 질문의 답이라 브랜드부터 적었을 수 있어요.</p></section>`;
+const why=`<section class="note"><h2>후보는 어디서</h2><div><p>GenRank가 매주 AI 여섯 곳에 물은 선물 질문에서 두 곳 이상이 꼽은 것만 가져왔어요. GenRank는 브랜드를 세기 때문에 현금과 상품권은 그 안에 없어요. 그래서 따로 넣었어요. <a href="https://www.wikitree.co.kr/articles/1135532">카카오페이 설문</a>에서 이용자 2만 7,095명 중 89%가 어버이날 선물로 현금을 골랐어요.</p></div></section>`;
 function receiver(who){
   const p=people[who],list=forWho(who),first=sendList(list,none,reasons);
   const rw=x=>`<li><button class="tap" type="button" aria-pressed="false">${pic(x)}<span>${esc(x.name)}</span></button></li>`;
@@ -68,7 +72,7 @@ for(const [k,p] of Object.entries(people)){
  page(`for/${k}/`,{title:`${p.title}, 싫은 것부터 물어보기 | 이건 빼고`,desc:`${p.title} 후보 ${t.list.length}개 중 아홉 개까지 골라 보내고, 받는 분이 싫은 것을 지우게 하세요. ${t.list.filter(x=>!x.extra).slice(0,3).map(x=>x.name).join(", ")} 등.`,og:k,body:t.body,script:t.script,
  ld:{"@context":"https://schema.org","@type":"ItemList",name:`${p.title} 후보`,itemListElement:t.list.map((x,n)=>({"@type":"ListItem",position:n+1,name:x.name,url:`${SITE}/gift/${x.id}/`}))}});
  receiver(k);result(k);}
-for(const x of all.filter(x=>x.extra)) page(`gift/${x.id}/`,{title:`${x.name} 선물, 이럴 땐 빼세요 | 이건 빼고`,desc:`${x.name}: ${x.why}`,og:x.to[0],body:`<article class="gift"><p class="crumb">${x.to.map(t=>`<a href="${base}for/${t}/">${people[t].title}</a>`).join(" · ")}</p>${pic(x,"art big-art")}<h1>${x.name}</h1><p class="big">${x.why}</p><h2>왜 넣었나</h2><p>AI 답에는 없어서 따로 넣었어요. <a href="https://www.wikitree.co.kr/articles/1135532">2026년 어버이날 카카오페이 설문 기사</a>에서 현금이 89%, 물건이 5%였어요. 송금 앱 이용자에게 물은 것이라 현금 쪽으로 기울었을 수 있어요.</p><h2>드리기 전에 확인할 것</h2><ul>${tips[x.kind].map(t=>`<li>${t}</li>`).join("")}</ul><p class="end"><a href="${base}for/${x.to[0]}/">다른 후보와 함께 보내기</a></p></article>`});
+for(const x of all.filter(x=>x.extra)) page(`gift/${x.id}/`,{title:`${x.name} 선물, 이럴 땐 빼세요 | 이건 빼고`,desc:`${x.name}: ${x.why}`,og:x.to[0],body:`<article class="gift"><p class="crumb">${x.to.map(t=>`<a href="${base}for/${t}/">${people[t].title}</a>`).join(" · ")}</p>${pic(x,"art big-art")}<h1>${x.name}</h1><p class="big">${x.why}</p><h2>왜 넣었나</h2><p>GenRank는 브랜드를 세기 때문에 그 안에 없어요. 그래서 따로 넣었어요. <a href="https://www.wikitree.co.kr/articles/1135532">2026년 어버이날 카카오페이 설문 기사</a>에서 현금이 89%, 물건이 5%였어요. 송금 앱 이용자에게 물은 것이라 현금 쪽으로 기울었을 수 있어요.</p><h2>드리기 전에 확인할 것</h2><ul>${tips[x.kind].map(t=>`<li>${t}</li>`).join("")}</ul><p class="end"><a href="${base}for/${x.to[0]}/">다른 후보와 함께 보내기</a></p></article>`});
 for(const x of real){
  const skip=x.tags.map(t=>reasons[t]),no=skip.filter(r=>r.g==="no").map(r=>r.label),how=skip.filter(r=>r.g==="how").map(r=>r.label),have=skip.filter(r=>r.g==="have").map(r=>`${r.label}, 이미 있을 때`);
  const alt=real.filter(y=>y.id!==x.id&&y.kind!==x.kind&&y.to.includes(x.to[0])&&!y.tags.some(t=>x.tags.includes(t))).sort((a,b)=>a.tags.includes("luxury")-b.tags.includes("luxury")||b.by.length-a.by.length).filter((y,n)=>n===0||y.by.length>4).slice(0,4);
@@ -82,7 +86,7 @@ ${alt.length?`<h2>뺐다면 대신</h2><ul>${alt.map(y=>`<li><a href="${base}gif
 page("about/",{title:"어떻게 고르나요 | 이건 빼고",desc:"이건 빼고가 선물 후보를 모으고 지우는 방법, 가격의 출처와 한계.",body:`<article class="gift end"><h1>어떻게 고르나요</h1>
 <h2>왜 만들었나</h2><p>부모님께 향수를 선물한 적이 있어요. 향이 마음에 안 든다고 안 쓰시는데, 딸이 준 거라고 보관은 해 두셨어요. 지금은 먼지가 쌓여 있어요. 그래서 사기 전에 싫은 것부터 묻는 목록을 만들었어요.</p>
 <h2>오가는 순서</h2><ol><li>받는 분을 고르면 선물 아홉 개까지 골라 둔 목록이 나와요. 마음에 안 들면 바꾸고, 생각해 둔 선물을 넣어도 돼요.</li><li>링크를 보내면 받는 분이 싫은 것을 눌러 줄을 그어요.</li><li>답장으로 온 링크를 열면 남은 것과 지운 까닭이 보여요.</li></ol>
-<h2>후보 모으기</h2><p>GenRank가 ${weekKo}에 기록한 선물 질문 ${new Set(real.map(x=>x.q)).size}개의 답에서 AI 여섯 곳 중 두 곳 이상이 꼽은 선물 ${real.length}개를 가져왔어요. 현금과 상품권은 따로 넣었어요.</p>
+<h2>후보 모으기</h2><p>GenRank가 ${weekKo}에 기록한 선물 질문 ${new Set(real.map(x=>x.q)).size}개의 답에서 AI 여섯 곳 중 두 곳 이상이 꼽은 선물 ${real.length}개를 가져왔어요. 현금과 상품권은 브랜드가 아니라 GenRank 집계에 없어서 따로 넣었어요.</p>
 <h2>아홉 개 고르기</h2><p>꼽은 AI가 많은 순서로, 종류가 겹치지 않게 골라요. 명품은 부담이 커서 뒤로 미뤄요. 예산을 고르면 가격을 아는 것을 먼저 보여 줘요. GenRank 점수나 순위와는 달라요.</p>
 <h2>믿지 말아야 할 것</h2><ul><li>가격은 ${priceKo}에 AI가 답에 적은 값이라 틀리거나 지났을 수 있어요.</li><li>많이 꼽혔다고 더 좋은 물건이라는 뜻은 아니에요.</li><li>건강이나 약에 관한 판단에는 쓰지 마세요.</li></ul>
 <h2>확인할 것 목록</h2><p>선물마다 나오는 ‘확인할 것’은 AI 답에서 온 말이 아니에요. 종류별로 따로 적었어요.</p>
@@ -92,6 +96,8 @@ page("about/",{title:"어떻게 고르나요 | 이건 빼고",desc:"이건 빼�
 page("404.html",{title:"없는 페이지예요 | 이건 빼고",desc:"찾는 페이지가 없어요.",body:`<h1>이 페이지는 빠졌어요</h1><p class="lead end"><a href="${base}">선물 고르러 가기</a></p>`});
 for(const f of ["style.css","send.mjs","pick.mjs","left.mjs","util.mjs","logic.mjs"])out(f,fs.readFileSync("src/"+f));
 out("art.svg",sprite());
+// 날마다 도는 작업이 data/status.json 을 남기면 화면에 알린다. 없으면 이번 빌드의 주만 적는다.
+{let s={};try{s=JSON.parse(fs.readFileSync("data/status.json","utf8"));}catch{}out("status.json",JSON.stringify({week,checked:s.checked||null,ok:s.ok!==false}));}
 out("icon.svg",`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#1b1b1b"/><path d="M8 10h16M8 22h16" stroke="#fff" stroke-width="3"/><path d="M4 16h24" stroke="#ff5a47" stroke-width="4"/></svg>`);
 out("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 out("sitemap.xml",`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u=>`<url><loc>${u}</loc></url>`).join("")}</urlset>`);out(".nojekyll","");

@@ -14,6 +14,16 @@ test("기타에 적은 말로 지운다",()=>{const f=w=>all.filter(x=>hasWord(x
  const l=all.filter(x=>x.to.includes("mom"));for(const x of pick(l,{...none,words:["화장품"]},reasons))assert.ok(!hasWord(x,"화장품"));
  for(const k in words)assert.ok(items.some(x=>x.kind===k),k);});
 import {tips} from "../data/items.mjs";
+import {freshText} from "../src/logic.mjs";
+test("새 답 확인 결과를 말로 알린다",()=>{
+  const f=(s,t="2027-01-03")=>freshText(s,"2026-12-27","12/27 주",t);
+  assert.match(f({week:"2026-12-27",checked:"2027-01-03",ok:true}).text,/1월 3일에 확인했어요/);
+  assert.match(f({week:"2026-12-27",checked:"2027-01-03",ok:false}).text,/받지 못했어요/);
+  assert.ok(f({week:"2026-12-27",checked:"2027-01-03",ok:true},"2027-01-09").bad);
+  assert.match(f({week:"2027-01-03",checked:"2027-01-04",ok:true}).text,/새로고침/);
+  assert.equal(f({week:"2026-12-27",checked:null,ok:true}).bad,false);
+});
+test("현금을 1위로 적은 답은 모두 홍삼이 먼저다",()=>{for(const [n,,,h,c] of counted.cash)assert.ok(h<c,n);});
 test("모든 종류에 확인할 것이 있다",()=>{for(const x of all)assert.ok(tips[x.kind]?.length>0,x.kind);});
 test("조건 하나로 후보가 전부 사라지지 않는다",()=>{for(const w in people){const l=all.filter(x=>x.to.includes(w));for(const r in reasons)if(!["size","bag","toy"].includes(r))assert.ok(pick(l,{...none,cuts:[r]},reasons).length>=3,w+" "+r);}});
 

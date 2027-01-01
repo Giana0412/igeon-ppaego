@@ -67,3 +67,12 @@ export function readList(search,list){
 export const days=[["설","2027-02-07"],["어버이날","2027-05-08"],["추석","2027-09-15"],["설","2028-01-27"],["어버이날","2028-05-08"]];
 export const nextDay=today=>days.find(d=>d[1]>=today);
 export const nights=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+// status.json 을 사람이 읽을 말로. checked 는 GenRank 에 물어본 날, ok 는 답을 받았는지.
+export function freshText(s,week,wk,today){
+  const d=x=>`${+x.slice(5,7)}월 ${+x.slice(8,10)}일`;
+  if(s?.week>week)return {text:"더 새로운 답이 나왔어요. 새로고침하면 바뀌어요.",bad:true};
+  if(!s?.checked)return {text:`${wk} 답으로 만든 목록이에요.`,bad:false};
+  if(!s.ok)return {text:`${d(s.checked)}에 GenRank에서 새 답을 받지 못했어요. 지금 목록은 ${wk} 답이에요.`,bad:true};
+  if(nights(s.checked,today)>3)return {text:`${d(s.checked)} 뒤로 새 답을 확인하지 못했어요. 지금 목록은 ${wk} 답이에요.`,bad:true};
+  return {text:`${d(s.checked)}에 확인했어요. 가장 새로운 ${wk} 답이에요.`,bad:false};
+}
