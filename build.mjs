@@ -47,6 +47,7 @@ const ais=tried.rows.filter(r=>r[1]),gone=ais.filter(r=>r[2]),top=ais.filter(r=>
 if(!top.every(r=>r[2])||tried.rows.some(r=>!r[1]&&r[2]))throw Error("어머니 답장 글과 자료가 달라요");
 const story=`<section class="proof story"><h2>어머니께 보내 봤어요</h2><p class="fact">AI가 꼽은 선물 ${ais.length}개 중 ${gone.length}개를 지우셨어요. <b>AI 6곳이 모두 꼽은 ${top.map(r=>r[0]).join(", ")}도요.</b> 따로 넣은 현금과 상품권은 남았어요.</p>
 <ul class="reply">${tried.rows.map(([n,a,r])=>`<li${r?' class="x"':""}>${r?`<s>${n}</s>`:`<b>${n}</b>`}<span>${r?why4[r][1]:"남음"}</span></li>`).join("")}</ul>
+<blockquote>“${esc(tried.said)}”</blockquote><p>싫은 것을 지우다가 필요한 것이 떠오르셨대요. 그래서 받는 화면에 그걸 적는 칸을 만들었어요.</p>
 <p class="hint">${tried.day}에 온 답장이에요. <a href="${base}${esc(tried.url)}">받은 답장 그대로 보기</a></p></section>`;
 const proof=`<section class="proof"><h2>AI도 알고 있었어요</h2><p class="fact">“부모님이 제일 받고 싶은 건 현금”이라고 쓴 답이 ${counted.cash.length}편 있어요. <b>${counted.cash.length}편 모두 홍삼을 먼저 적고, 현금은 뒤에 적었어요.</b></p>
 <p class="key"><span><i class="dot"></i>홍삼이 처음 나온 곳</span><span><i class="dot c"></i>현금이 처음 나온 곳</span></p><ul class="strips">${counted.cash.map(strip).join("")}</ul><p class="ends"><span>답의 처음</span><span>끝</span></p>
@@ -57,14 +58,14 @@ function receiver(who){
   const p=people[who],list=forWho(who),first=sendList(list,none,reasons);
   const rw=x=>`<li><button class="tap" type="button" aria-pressed="false">${pic(x)}<span>${esc(x.name)}</span></button></li>`;
   page(`pick/${who}/`,{title:`${p.ask} | 이건 빼고`,desc:"마음에 안 드는 선물을 누르면 줄이 그어져요. 가입은 없어요.",og:"ask-"+who,list:false,
-  body:`<div class="pickpage"><h1>${p.ask}</h1><p class="lead">누르면 줄이 그어져요. 다시 누르면 돌아와요.</p><ol id="rows">${first.map(rw).join("")}</ol><noscript><p>줄을 그으려면 자바스크립트를 켜야 해요.</p></noscript><p class="hint end2">지운 것은 아래 단추로 보낼 때만 전해져요. 이 사이트에는 저장되지 않아요.</p><div class="bar"><p id="cnt" role="status">아직 안 지웠어요</p><button class="main" type="button" id="back">이대로 답장하기</button></div></div>`,
+  body:`<div class="pickpage"><h1>${p.ask}</h1><p class="lead">누르면 줄이 그어져요. 다시 누르면 돌아와요.</p><ol id="rows">${first.map(rw).join("")}</ol><noscript><p>줄을 그으려면 자바스크립트를 켜야 해요.</p></noscript><div class="want"><label for="want">보다가 떠오른, 필요한 것이 있나요?</label><input id="want" maxlength="20" autocomplete="off" placeholder="예: 립스틱"></div><p class="hint end2">지운 것과 적은 것은 아래 단추로 보낼 때만 전해져요. 이 사이트에는 저장되지 않아요.</p><div class="bar"><p id="cnt" role="status">아직 안 지웠어요</p><button class="main" type="button" id="back">이대로 답장하기</button></div></div>`,
   script:scripts({base,who,tone:p.tone,why4,first:first.map(x=>x.id),list:list.map(({id,name,kind})=>({id,name,art:artId(kind)}))},"pick.mjs")});
 }
 function result(who){
   const p=people[who],list=forWho(who);
   page(`left/${who}/`,{title:`${p.title}, 이건 빼고 남은 것 | 이건 빼고`,desc:"지운 선물과 남은 선물을 보고 바로 고르세요.",og:"ask-"+who,list:false,
   body:`<div id="none"><h1>아직 온 답장이 없어요</h1><p class="lead">받는 분이 지우고 답장하면 그 링크에서 남은 선물이 보여요.</p><p class="end"><a href="${base}for/${who}/">${p.title} 목록 보내러 가기</a></p></div>
-<div id="has" hidden><h1 id="sum"></h1><p class="lead" id="sub"></p><div class="cols"><section class="keep"><h2>이 중에 고르세요</h2><ol id="keep"></ol></section><section class="all"><h2>지우신 것</h2><ul class="list" id="cut"></ul>
+<div id="has" hidden><h1 id="sum"></h1><p class="lead" id="sub"></p><p class="wanted" id="wanted" hidden></p><div class="cols"><section class="keep"><h2>이 중에 고르세요</h2><ol id="keep"></ol></section><section class="all"><h2>지우신 것</h2><ul class="list" id="cut"></ul>
 <div class="next"><h2>다음에도 쓰기</h2><p>지우신 것을 이 기기에 적어 두면 다음 목록에서 저절로 빠져요.</p><p><button class="plain" type="button" id="keepcut">지운 것 기억하기</button></p><p class="hint" id="memo" role="status"></p>
 <form id="cal"><label for="day">다음 선물 날</label><div class="opts"><input type="date" id="day"><button type="submit">일주일 전 알림 받기</button></div><p class="hint" id="calmsg" role="status"></p></form></div></section></div></div>`,
   script:scripts({base,who,to:p.to,title:p.title,site:SITE,why4,days,ai,wk,priceKo:`${PM}/${PD} 주`,tips:Object.fromEntries([...new Set(list.map(x=>x.kind))].map(k=>[k,tips[k]])),list:list.map(({id,q,name,kind,why,price,by,asked,extra})=>({art:artId(kind),id,q,name,kind,why,price,by,asked,extra}))},"left.mjs")});
@@ -89,14 +90,14 @@ ${alt.length?`<h2>뺐다면 대신</h2><ul>${alt.map(y=>`<li><a href="${base}gif
 <h2>AI가 뭐라고 했나</h2><table><tr><th scope="row">물어본 말</th><td>${esc(x.question)}</td></tr><tr><th scope="row">꼽은 곳 (${x.asked}곳 중 ${x.by.length}곳)</th><td>${Object.keys(ai).filter(k=>x.by.includes(k)).map(k=>ai[k]).join(", ")}</td></tr><tr><th scope="row">답에 나온 가격 (${priceKo})</th><td>${x.price?`${priceText(x.price)}<br>${esc(x.price.of)}, ${x.price.by.map(k=>ai[k]).join("·")} 답`:"없어요"}</td></tr><tr><th scope="row">측정한 주</th><td>${weekKo}</td></tr></table>
 <p><a href="${gr(x.q)}">GenRank에서 이 질문의 답 보기</a></p><p class="end"><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(x.name)}" rel="noopener nofollow">네이버에서 찾기</a></p></article>`});}
 page("about/",{title:"어떻게 고르나요 | 이건 빼고",desc:"이건 빼고가 선물 후보를 모으고 지우는 방법, 가격의 출처와 한계.",body:`<article class="gift end"><h1>어떻게 고르나요</h1>
-<h2>왜 만들었나</h2><p>부모님께 향수를 선물한 적이 있어요. 향이 마음에 안 든다고 안 쓰시는데, 딸이 준 거라고 보관은 해 두셨어요. 지금은 먼지가 쌓여 있어요. 그래서 사기 전에 싫은 것부터 묻는 목록을 만들었어요.</p><p>다 만들고 어머니께 보내 봤어요. 아홉 개 중 여섯 개를 지우셨고, 현금과 상품권, 목도리가 남았어요. <a href="${base}${esc(tried.url)}">받은 답장 보기</a></p>
+<h2>왜 만들었나</h2><p>부모님께 향수를 선물한 적이 있어요. 향이 마음에 안 든다고 안 쓰시는데, 딸이 준 거라고 보관은 해 두셨어요. 지금은 먼지가 쌓여 있어요. 그래서 사기 전에 싫은 것부터 묻는 목록을 만들었어요.</p><p>다 만들고 어머니께 보내 봤어요. 아홉 개 중 여섯 개를 지우셨고, 현금과 상품권, 목도리가 남았어요. 그런데 목록을 보다가 립스틱이 필요하다는 걸 깨달으셨대요. 그래서 필요한 것을 적는 칸도 만들었어요. <a href="${base}${esc(tried.url)}">받은 답장 보기</a></p>
 <h2>오가는 순서</h2><ol><li>받는 분을 고르면 선물 아홉 개까지 골라 둔 목록이 나와요. 마음에 안 들면 바꾸고, 생각해 둔 선물을 넣어도 돼요.</li><li>링크를 보내면 받는 분이 싫은 것을 눌러 줄을 그어요.</li><li>답장으로 온 링크를 열면 남은 것과 지운 까닭이 보여요.</li></ol>
 <h2>후보 모으기</h2><p>GenRank가 ${weekKo}에 기록한 선물 질문 ${new Set(real.map(x=>x.q)).size}개의 답에서 AI 여섯 곳 중 두 곳 이상이 꼽은 선물 ${real.length}개를 가져왔어요. 현금과 상품권은 브랜드가 아니라 GenRank 집계에 없어서 따로 넣었어요.</p>
 <h2>아홉 개 고르기</h2><p>꼽은 AI가 많은 순서로, 종류가 겹치지 않게 골라요. 명품은 부담이 커서 뒤로 미뤄요. 예산을 고르면 가격을 아는 것을 먼저 보여 줘요. GenRank 점수나 순위와는 달라요.</p>
 <h2>믿지 말아야 할 것</h2><ul><li>가격은 ${priceKo}에 AI가 답에 적은 값이라 틀리거나 지났을 수 있어요.</li><li>많이 꼽혔다고 더 좋은 물건이라는 뜻은 아니에요.</li><li>건강이나 약에 관한 판단에는 쓰지 마세요.</li></ul>
 <h2>확인할 것 목록</h2><p>선물마다 나오는 ‘확인할 것’은 AI 답에서 온 말이 아니에요. 종류별로 따로 적었어요.</p>
 <h2>그림</h2><p>종류만 알아보게 그린 그림이라 실제 상품과 모양이 달라요. Claude로 만들었어요.</p>
-<h2>남는 기록</h2><p>목록과 지운 것은 링크 주소에 담겨 오가요. 링크를 가진 사람은 누구나 볼 수 있어요. 서버에는 저장하지 않고, ‘지운 것 기억하기’를 누르면 그 기기에만 남아요.</p>
+<h2>남는 기록</h2><p>목록과 지운 것, 적은 것은 링크 주소에 담겨 오가요. 링크를 가진 사람은 누구나 볼 수 있어요. 서버에는 저장하지 않고, ‘지운 것 기억하기’를 누르면 그 기기에만 남아요.</p>
 <h2>물어본 질문</h2><ul>${[...new Set(real.map(x=>x.q))].map(k=>`<li><a href="${gr(k)}">${esc(ans[k].text)}</a></li>`).join("")}</ul></article>`});
 page("404.html",{title:"없는 페이지예요 | 이건 빼고",desc:"찾는 페이지가 없어요.",body:`<h1>이 페이지는 빠졌어요</h1><p class="lead end"><a href="${base}">선물 고르러 가기</a></p>`});
 for(const f of ["style.css","send.mjs","pick.mjs","left.mjs","util.mjs","logic.mjs"])out(f,fs.readFileSync("src/"+f));

@@ -52,6 +52,7 @@ export const cleanOwn=t=>String(t).replace(/[,~\s]+/g," ").trim().slice(0,20);
 export const why4={h:["집에 있어","집에 있어요"],n:["안 써","안 써요"],p:["부담돼","부담돼요"],z:["그냥 싫어","그냥 별로예요"]};
 export const gParam=ids=>"g="+ids.map(encodeURIComponent).join(",");
 export const xParam=x=>"x="+Object.entries(x).map(([n,r])=>n+r).join(",");
+export const wParam=w=>cleanOwn(w)?"&w="+encodeURIComponent(cleanOwn(w)):"";
 // 주소에서 목록과 지운 것을 읽는다. 모르는 값은 버린다.
 export function readList(search,list){
   const p=new URLSearchParams(search),seen=new Set(),out=[];
@@ -61,7 +62,7 @@ export function readList(search,list){
   }
   const cut={};
   for(const t of (p.get("x")||"").split(",")){const m=/^(\d)([hnpz])$/.exec(t);if(m&&+m[1]<out.length)cut[m[1]]=m[2];}
-  return {items:out,cut,answered:p.has("x")};
+  return {items:out,cut,answered:p.has("x"),want:cleanOwn(p.get("w")||"")};
 }
 // 명절과 어버이날. 지난 날짜는 건너뛴다.
 export const days=[["설","2027-02-07"],["어버이날","2027-05-08"],["추석","2027-09-15"],["설","2028-01-27"],["어버이날","2028-05-08"]];

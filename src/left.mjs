@@ -1,12 +1,14 @@
 import {$,data,el,gr,today,past,pic,alarm} from "./util.mjs";
 import {readList,priceText,nextDay} from "./logic.mjs";
 const {base,who,to,title,site,why4,days,wk,priceKo,tips,list}=data;
-const {items,cut,answered}=readList(location.search,list);
-if(items.length&&(answered||Object.keys(cut).length)){
+const {items,cut,answered,want}=readList(location.search,list);
+if(items.length&&(answered||Object.keys(cut).length||want)){
   $("#none").hidden=true;$("#has").hidden=false;
   const keep=items.filter((x,n)=>!(n in cut)),gone=items.map((x,n)=>[x,cut[n]]).filter(a=>a[1]);
   $("#sum").textContent=!gone.length?"다 괜찮으시대요":keep.length?`${gone.length}개 지우고 ${keep.length}개 남았어요`:"다 지우셨어요";
   $("#sub").textContent=keep.length?"이 중에 사면 돼요.":"다른 선물로 목록을 다시 보내거나, 뭐가 필요하신지 전화해 보세요.";
+  if(want){const a=el("a",null,"네이버에서 찾기");a.href="https://search.naver.com/search.naver?query="+encodeURIComponent(want);a.target="_blank";a.rel="noopener nofollow";
+    $("#wanted").append(el("span",null,"보다가 떠오른, 필요하신 것"),el("b",null,want),a);$("#wanted").hidden=false;$("#sub").textContent=keep.length?"적어 주신 것부터 보고, 아래에서도 고를 수 있어요.":"적어 주신 것을 사면 돼요.";}
   if(!keep.length)$(".keep").hidden=true;
   $("#keep").append(...keep.map(x=>{
     const li=el("li","pick"),h=el("h3"),m=el("p","meta"),act=el("p","act");

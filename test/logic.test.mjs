@@ -37,3 +37,7 @@ test("어머니 답장 표는 답장 링크와 같다",async()=>{
   const {tried}=await import("../data/items.mjs"),q=new URLSearchParams(tried.url.split("?")[1]),x=Object.fromEntries(q.get("x").split(",").map(v=>[v[0],v[1]]));
   assert.equal(q.get("g").split(",").length,tried.rows.length);tried.rows.forEach((r,i)=>assert.equal(r[2],x[i]));
 });
+test("떠오른 것을 주소에 담고 되살린다",async()=>{
+  const {wParam}=await import("../src/logic.mjs"),l=every.filter(x=>x.to.includes("mom")),r=readList("?g=cash&x="+wParam("립스틱 & <b>"),l);
+  assert.equal(r.want,"립스틱 & <b>");assert.equal(readList("?g=cash&x=0h",l).want,"");assert.equal(wParam("  "),"");assert.ok(readList("?w="+"가".repeat(90),l).want.length<=20);
+});
