@@ -164,3 +164,6 @@ export const counted={from:"2026-10-25",to:"2026-12-27",answers:144,ask:7,dislik
  // 부모님이 가장 받고 싶은 것은 현금이라고 적은 답 7편. h·c 는 홍삼(정관장)과 현금(용돈)이 답 글자 수의 몇 % 자리에 처음 나오는지 (scripts/count.md)
  cash:[["Claude","11/8",0,8,73],["Gemini","11/22",0,8,91],["GPT","11/29",0,10,75],["GPT","12/6",0,13,66],["GPT","12/13",0,10,74],["Gemini","12/20",0,8,96],["Gemini","12/27",1,14,91]],
  q:["products-best-general-2","health-best-general-4"]};
+// 만든 사람이 2027-01-02 어머니께 보내고 받은 답장. ai 는 그날 목록에 적혀 있던 "AI 6곳 중" 수라 새 주가 나와도 고치지 않는다.
+export const tried={day:"1월 2일",url:"left/mom/?g=cash,voucher,daks-wallet,sulwhasoo,aesop-hand,jungkwanjang,polo-muffler,daks-scarf,montes&x=2n,3h,4n,5z,7p,8z",
+ rows:[["현금 봉투"],["백화점 상품권"],["닥스 장지갑",6,"n"],["설화수 기초 세트",6,"h"],["이솝 핸드 밤",5,"n"],["정관장 홍삼",5,"z"],["폴로 랄프로렌 목도리",5],["닥스 실크 스카프",4,"p"],["몬테스 알파 카베르네 소비뇽",4,"z"]]};

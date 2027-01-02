@@ -1,6 +1,6 @@
 // 정적 사이트를 dist/ 에 만든다. 외부 패키지 없음.  SITE=https://... node build.mjs
 import fs from "node:fs";import path from "node:path";
-import {people,reasons,ai,tips,priceWeek,counted} from "./data/items.mjs";
+import {people,reasons,ai,tips,priceWeek,counted,tried} from "./data/items.mjs";
 import {all,ans} from "./data/load.mjs";
 import {artId,sprite,art} from "./data/art.mjs";
 import {sendList,priceText,why4,days} from "./src/logic.mjs";
@@ -33,7 +33,7 @@ function sender(who,h1,lead){
   return {list,body:`<div class="top"><div><h1>${h1}</h1><p class="lead">${esc(lead)}</p>
 <nav aria-label="받는 분"><ul class="who">${Object.entries(people).map(([k,v])=>`<li><a href="${base}for/${k}/"${k===who?' aria-current="page"':""}>${v.name}</a></li>`).join("")}</ul></nav><div id="band" class="band" hidden></div></div>
 <section class="sheet" aria-labelledby="ask"><p class="from">${p.to}에게 이렇게 보여요</p><h2 id="ask">${p.ask}</h2><ol class="nine" id="nine">${first.map(row).join("")}</ol><p class="hint" id="fresh" role="status"></p><p class="hint" id="msg" role="status"></p>
-<div class="bar"><button class="main" type="button" id="send">${p.to}에게 보내기</button><a class="link" id="peek" href="${base}pick/${who}/?g=${first.map(x=>x.id).join(",")}">받는 화면 보기</a></div></section>${proof}</div>
+<div class="bar"><button class="main" type="button" id="send">${p.to}에게 보내기</button><a class="link" id="peek" href="${base}pick/${who}/?g=${first.map(x=>x.id).join(",")}">받는 화면 보기</a></div></section><div class="side">${who==="mom"?story:""}${proof}</div></div>
 <section class="ask js-only"><h2>보내기 전에 바꾸고 싶다면</h2>
 <fieldset><legend>예산</legend><div class="opts"><button type="button" data-b="0" aria-pressed="true">상관없음</button>${[3,5,10,20,50].map(b=>`<button type="button" data-b="${b}" aria-pressed="false">${b}만 원까지</button>`).join("")}</div></fieldset>
 <form id="own"><fieldset><legend>생각해 둔 선물</legend><div><div class="opts"><label class="sr" for="ownname">목록에 넣을 선물</label><input id="ownname" maxlength="20" autocomplete="off" placeholder="예: 로봇청소기"><button type="submit">넣기</button></div><p class="hint" id="ownmsg" role="status"></p></div></fieldset></form>
@@ -43,6 +43,11 @@ ${why}`,script:scripts(data,"send.mjs")};
 }
 const [CF,CT]=[counted.from,counted.to].map(d=>d.split("-").map(Number)).map(([y,m,d])=>`${y}년 ${m}월 ${d}일`);
 const strip=([name,w,q,h,c])=>`<li><a href="${gr(counted.q[q])}">${name} ${w}</a><svg viewBox="0 0 300 26" role="img" aria-label="홍삼은 ${h}% 자리, 현금은 ${c}% 자리"><path d="M4 14c60-2 120 2 180 0s80-1 112 0" fill="none" stroke="#b5b5b5" stroke-width="2"/><circle cx="${4+h*2.92}" cy="14" r="6.5" fill="#1b1b1b"/><circle cx="${4+c*2.92}" cy="14" r="6.5" fill="#fff" stroke="#d0281a" stroke-width="3.4"/></svg></li>`;
+const ais=tried.rows.filter(r=>r[1]),gone=ais.filter(r=>r[2]),top=ais.filter(r=>r[1]===6);
+if(!top.every(r=>r[2])||tried.rows.some(r=>!r[1]&&r[2]))throw Error("어머니 답장 글과 자료가 달라요");
+const story=`<section class="proof story"><h2>어머니께 보내 봤어요</h2><p class="fact">AI가 꼽은 선물 ${ais.length}개 중 ${gone.length}개를 지우셨어요. <b>AI 6곳이 모두 꼽은 ${top.map(r=>r[0]).join(", ")}도요.</b> 따로 넣은 현금과 상품권은 남았어요.</p>
+<ul class="reply">${tried.rows.map(([n,a,r])=>`<li${r?' class="x"':""}>${r?`<s>${n}</s>`:`<b>${n}</b>`}<span>${r?why4[r][1]:"남음"}</span></li>`).join("")}</ul>
+<p class="hint">${tried.day}에 온 답장이에요. <a href="${base}${esc(tried.url)}">받은 답장 그대로 보기</a></p></section>`;
 const proof=`<section class="proof"><h2>AI도 알고 있었어요</h2><p class="fact">“부모님이 제일 받고 싶은 건 현금”이라고 쓴 답이 ${counted.cash.length}편 있어요. <b>${counted.cash.length}편 모두 홍삼을 먼저 적고, 현금은 뒤에 적었어요.</b></p>
 <p class="key"><span><i class="dot"></i>홍삼이 처음 나온 곳</span><span><i class="dot c"></i>현금이 처음 나온 곳</span></p><ul class="strips">${counted.cash.map(strip).join("")}</ul><p class="ends"><span>답의 처음</span><span>끝</span></p>
 <p>싫은 것을 물어보라고 한 답은 ${counted.answers}편 중 ${counted.dislike===0?"한 편도 없었어요":counted.dislike+"편이었어요"}. 그래서 직접 물어봐요.</p>
@@ -84,7 +89,7 @@ ${alt.length?`<h2>뺐다면 대신</h2><ul>${alt.map(y=>`<li><a href="${base}gif
 <h2>AI가 뭐라고 했나</h2><table><tr><th scope="row">물어본 말</th><td>${esc(x.question)}</td></tr><tr><th scope="row">꼽은 곳 (${x.asked}곳 중 ${x.by.length}곳)</th><td>${Object.keys(ai).filter(k=>x.by.includes(k)).map(k=>ai[k]).join(", ")}</td></tr><tr><th scope="row">답에 나온 가격 (${priceKo})</th><td>${x.price?`${priceText(x.price)}<br>${esc(x.price.of)}, ${x.price.by.map(k=>ai[k]).join("·")} 답`:"없어요"}</td></tr><tr><th scope="row">측정한 주</th><td>${weekKo}</td></tr></table>
 <p><a href="${gr(x.q)}">GenRank에서 이 질문의 답 보기</a></p><p class="end"><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(x.name)}" rel="noopener nofollow">네이버에서 찾기</a></p></article>`});}
 page("about/",{title:"어떻게 고르나요 | 이건 빼고",desc:"이건 빼고가 선물 후보를 모으고 지우는 방법, 가격의 출처와 한계.",body:`<article class="gift end"><h1>어떻게 고르나요</h1>
-<h2>왜 만들었나</h2><p>부모님께 향수를 선물한 적이 있어요. 향이 마음에 안 든다고 안 쓰시는데, 딸이 준 거라고 보관은 해 두셨어요. 지금은 먼지가 쌓여 있어요. 그래서 사기 전에 싫은 것부터 묻는 목록을 만들었어요.</p>
+<h2>왜 만들었나</h2><p>부모님께 향수를 선물한 적이 있어요. 향이 마음에 안 든다고 안 쓰시는데, 딸이 준 거라고 보관은 해 두셨어요. 지금은 먼지가 쌓여 있어요. 그래서 사기 전에 싫은 것부터 묻는 목록을 만들었어요.</p><p>다 만들고 어머니께 보내 봤어요. 아홉 개 중 여섯 개를 지우셨고, 현금과 상품권, 목도리가 남았어요. <a href="${base}${esc(tried.url)}">받은 답장 보기</a></p>
 <h2>오가는 순서</h2><ol><li>받는 분을 고르면 선물 아홉 개까지 골라 둔 목록이 나와요. 마음에 안 들면 바꾸고, 생각해 둔 선물을 넣어도 돼요.</li><li>링크를 보내면 받는 분이 싫은 것을 눌러 줄을 그어요.</li><li>답장으로 온 링크를 열면 남은 것과 지운 까닭이 보여요.</li></ol>
 <h2>후보 모으기</h2><p>GenRank가 ${weekKo}에 기록한 선물 질문 ${new Set(real.map(x=>x.q)).size}개의 답에서 AI 여섯 곳 중 두 곳 이상이 꼽은 선물 ${real.length}개를 가져왔어요. 현금과 상품권은 브랜드가 아니라 GenRank 집계에 없어서 따로 넣었어요.</p>
 <h2>아홉 개 고르기</h2><p>꼽은 AI가 많은 순서로, 종류가 겹치지 않게 골라요. 명품은 부담이 커서 뒤로 미뤄요. 예산을 고르면 가격을 아는 것을 먼저 보여 줘요. GenRank 점수나 순위와는 달라요.</p>

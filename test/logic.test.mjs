@@ -33,3 +33,7 @@ test("받은 주소를 그대로 되살린다",()=>{const l=every.filter(x=>x.to
 test("이상한 주소는 버린다",()=>{const l=every.filter(x=>x.to.includes("mom")),r=readList("?g=cash,nope,cash,~,balvenie&x=5h,0q,zz,0h",l);assert.deepEqual(r.items.map(x=>x.id),["cash"]);assert.deepEqual(r.cut,{0:"h"});assert.equal(readList("",l).items.length,0);assert.equal(readList("",l).answered,false);assert.equal(cleanOwn(" ~가,나 ".repeat(20)).length<=20,true);assert.ok(readList("?"+gParam(Array.from({length:30},(_,i)=>"~"+i)),l).items.length===9);});
 test("다음 명절",()=>{assert.deepEqual(nextDay("2027-01-02"),["설","2027-02-07"]);assert.equal(nextDay("2027-02-08")[0],"어버이날");});
 test("설명에 바뀔 수 있는 AI 수를 적지 않는다",()=>{for(const x of items)assert.ok(!/여섯 곳|가장 많이/.test(x.why),x.id);assert.ok(counted.ask+counted.dislike<counted.answers);});
+test("어머니 답장 표는 답장 링크와 같다",async()=>{
+  const {tried}=await import("../data/items.mjs"),q=new URLSearchParams(tried.url.split("?")[1]),x=Object.fromEntries(q.get("x").split(",").map(v=>[v[0],v[1]]));
+  assert.equal(q.get("g").split(",").length,tried.rows.length);tried.rows.forEach((r,i)=>assert.equal(r[2],x[i]));
+});
